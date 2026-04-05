@@ -40,14 +40,6 @@ const AdminDepartments = () => {
   // Search + Filter
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL"); 
-  
-  let badgeText = "All Departments Closed";
-
-  if (openCount > 0 && openCount < departments.length) {
-    badgeText = "Partially Operational";
-  } else if (openCount === departments.length && openCount > 0) {
-    badgeText = "Fully Operational";
-  }
 
   // ===================== Fetch Departments =====================
   useEffect(() => {
@@ -160,10 +152,20 @@ const AdminDepartments = () => {
   };
 
   // ===================== Derived UI Data =====================
-  const openCount = useMemo(
+  const total = departments.length;
+
+ const openCount = useMemo(
     () => departments?.filter((d) => d.isOpen)?.length || 0,
     [departments]
   );
+
+  const badgeText =
+    openCount === 0
+      ? "All Departments Closed"
+      : openCount === total
+      ? "Fully Operational"
+      : "Partially Operational";
+
 
   const closedCount = useMemo(
     () => departments?.filter((d) => !d.isOpen)?.length || 0,
