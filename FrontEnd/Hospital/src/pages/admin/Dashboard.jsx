@@ -78,7 +78,7 @@ const Dashboard = () => {
 
   const [open, setOpen] = useState(false);
 
-  // ✅ Search + filters (UI only)
+  // Search + filters (UI only)
   const [deptSearch, setDeptSearch] = useState("");
   const [deptStatusFilter, setDeptStatusFilter] = useState("ALL"); // ALL | OPEN | CLOSED
   const [sortWaiting, setSortWaiting] = useState("NONE"); // NONE | DESC
@@ -154,7 +154,7 @@ const Dashboard = () => {
     }
   };
 
-  // ✅ Fetch function (reusable for refresh button)
+  // Fetch function (reusable for refresh button)
   const fetchData = useCallback(async () => {
     try {
       setIsLoading(true);

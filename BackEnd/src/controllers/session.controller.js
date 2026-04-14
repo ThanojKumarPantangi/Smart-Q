@@ -9,10 +9,6 @@ import mongoose from "mongoose";
  */
 export const getMyActiveSessions = async (req, res) => {
   try {
-    if (req.user.role !== "PATIENT") {
-      return res.status(403).json({ message: "Access denied" });
-    }
-
     const [sessions, security, devices] = await Promise.all([
       Session.find({
         user: req.user._id,
@@ -60,10 +56,6 @@ export const getMyActiveSessions = async (req, res) => {
  */
 export const logoutSessionById = async (req, res) => {
   try {
-    if (req.user.role !== "PATIENT") {
-      return res.status(403).json({ message: "Access denied" });
-    }
-
     const { sessionId } = req.params;
 
     await revokeUserSessionById(sessionId, req.user._id);
@@ -79,9 +71,6 @@ export const logoutSessionById = async (req, res) => {
  */
 export const logoutAllMySessions = async (req, res) => {
   try {
-    if (req.user.role !== "PATIENT") {
-      return res.status(403).json({ message: "Access denied" });
-    }
 
     await revokeAllUserSessions(req.user._id);
 

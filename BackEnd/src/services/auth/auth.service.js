@@ -9,6 +9,8 @@ import { createSession } from "./session.service.js";
 import { issueTokens } from "./token.service.js";
 import { createSecurityEvent, sendSecurityEmail } from "./securityAlert.service.js";
 import {updateDeviceRecord} from "./deviceSecurity.service.js"
+import { isInsideHospital } from "../../middlewares/geofencing.middleware.js";
+import verifyBothLocations from "../../utils/verfiyLocation.util.js"
 const BCRYPT_ROUNDS = parseInt(process.env.BCRYPT_ROUNDS || "12", 10);
 
 export const loginService = async (email, password, req) => {
@@ -22,6 +24,33 @@ export const loginService = async (email, password, req) => {
   let security = await UserSecurity.findOne({ user: user._id });
   if (!security) security = await UserSecurity.create({ user: user._id });
 
+  // GEOFENCING ONLY FOR ADMIN & DOCTOR
+  if (user.role === "ADMIN" || user.role === "DOCTOR") {
+    try {
+      const inside = await isInsideHospital(req);
+      if (!inside?.isInsideGeofence) {
+        const error = new Error("You are outside the hospital area");
+        error.code = "OUT_OF_GEOFENCE";
+        error.status = 403;
+        throw error;
+      }
+    } catch (err) {
+      // Preserve known errors
+      if (
+        err.code === "OUT_OF_GEOFENCE" ||
+        err.code === "LOCATION_REQUIRED" ||
+        err.code === "INVALID_LOCATION"
+      ) {
+        throw err;
+      }
+
+      const error = new Error("Location verification failed");
+      error.code = "LOCATION_CHECK_FAILED";
+      error.status = 500;
+      throw error;
+    }
+  }
+
   const passwordMatch = await bcrypt.compare(password, user.password);
   if (!passwordMatch) {
     await handlePasswordFailure(user, security);
@@ -30,6 +59,7 @@ export const loginService = async (email, password, req) => {
   await resetFailedAttempts(security);
 
   if (!user.isPhoneVerified) throw new Error("Phone number not verified");
+
   if (user.role === "DOCTOR" && !user.isVerified) {
     throw new Error("Doctor not approved by admin");
   }
@@ -84,6 +114,27 @@ export const loginService = async (email, password, req) => {
     throw new Error("Suspicious login attempt detected.");
   }
 
+  // if (req.gpsLocation) {
+  //   const result = verifyBothLocations(req.gpsLocation, location);
+
+  //   if (result.status !== "success" || result.suspicious) {
+  //     const error = new Error(
+  //       result.suspicious
+  //         ? "Suspicious location detected (GPS/IP mismatch)"
+  //         : result.reason || "Location verification failed"
+  //     );
+
+  //     error.code = result.suspicious
+  //       ? "SUSPICIOUS_LOCATION"
+  //       : "LOCATION_VERIFICATION_FAILED";
+
+  //     error.status = 403;
+
+  //     throw error;
+  //   }
+
+  // }
+
   const mfaResult = await handleMfaFlow(
     user,
     security,
@@ -94,7 +145,6 @@ export const loginService = async (email, password, req) => {
 
   if (mfaResult) return mfaResult;
 
-  // Update / create device record
   await updateDeviceRecord(
     user,
     deviceId,
@@ -106,14 +156,12 @@ export const loginService = async (email, password, req) => {
     deviceSecret
   );
 
-  // Update security metadata
   security.lastLoginIp = cleanIp;
   security.lastLoginCountry = currentCountry || null;
   security.lastLoginAt = new Date();
   await security.save();
 
-  // Session + tokens
-  const session = await createSession(user, req, cleanIp, location,deviceId);
+  const session = await createSession(user, req, cleanIp, location, deviceId);
   const tokens = await issueTokens(user, session);
 
   return { ...tokens, user };

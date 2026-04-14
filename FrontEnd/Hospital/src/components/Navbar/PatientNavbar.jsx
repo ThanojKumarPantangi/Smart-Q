@@ -11,7 +11,6 @@ import {
   X,
   Bell,
   MessagesSquare,
-  Stethoscope
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import ThemeToggle from "../button/ThemeToggle";

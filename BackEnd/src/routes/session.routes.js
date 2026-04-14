@@ -13,19 +13,19 @@ const router = express.Router();
 
 router.get("/my-sessions", 
     authMiddleware,
-    roleMiddleware("PATIENT"), 
+    roleMiddleware("PATIENT","ADMIN","DOCTOR"), 
     getMyActiveSessions
 );
 
 router.post("/logout/:sessionId",
     authMiddleware,
-    roleMiddleware("PATIENT"), 
+    roleMiddleware("PATIENT","ADMIN","DOCTOR"), 
     logoutSessionById
 );
 
 router.post("/logout-all", 
     authMiddleware,
-    roleMiddleware("PATIENT"),
+    roleMiddleware("PATIENT","ADMIN","DOCTOR"),
     logoutAllMySessions
 );
 

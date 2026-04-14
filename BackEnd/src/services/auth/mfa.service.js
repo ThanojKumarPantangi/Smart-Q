@@ -115,7 +115,7 @@ export const verifyMfaService = async (tempToken, code, req,res) => {
     if (existingDevice) {
       const isMatch = await bcrypt.compare(
         deviceSecret,
-        device.deviceSecretHash
+        existingDevice.deviceSecretHash
       );
 
       if (isMatch) {

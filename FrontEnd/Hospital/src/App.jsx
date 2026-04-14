@@ -16,6 +16,7 @@ import ResetMfa from "./pages/auth/ResetMfa.jsx";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import RoleRoute from "./routes/RoleRoute";
 import PublicHomeRoute from "./routes/PublicHomeRoute";
+import StrictLocationRoute from "./routes/StrictLocationRoute";
 import RoleDeviceGuard from "./components/DeviceRestriction/RoleDeviceGuard";
 
 import PatientLayout from "./layouts/PatientNavbarLayout.jsx";
@@ -32,6 +33,7 @@ import DoctorProfile from "./pages/doctor/DoctorProfile.jsx";
 import DoctorQueue from "./pages/doctor/Queue.jsx";
 import DoctorInbox from "./pages/doctor/DoctorInbox.jsx";
 import DoctorTemplates from "./pages/doctor/DoctorTemplatesPage.jsx";
+import DoctorSession from "./pages/doctor/SessionSecurity.jsx"
 
 import AdminLayout from "./layouts/AdminNavbarLayout.jsx";
 import AdminDashboard from "./pages/admin/Dashboard";
@@ -54,7 +56,7 @@ function App() {
     <Routes>
 
       {/* ================= PUBLIC ROUTES ================= */}
-      <Route element={<PublicLayout />}>
+      <Route element={<PublicLayout />}> {/* =========  PUBLIC NAVBAR + GEOFENCING(NON BLOCKING) ========= */}
         <Route path="/login" element={<Login />} />
         <Route path="/signup" element={<Signup />} />
         <Route path="/verify-otp" element={<OtpVerify />} />
@@ -73,48 +75,51 @@ function App() {
 
       {/* ================= PROTECTED + DEVICE RESTRICTED ================= */}
       <Route element={<ProtectedRoute />}>
-        <Route element={<ProtectedLayout />}>
-          <Route element={<RoleDeviceGuard />}>
-            
-            {/* PATIENT */}
-            <Route element={<RoleRoute allowedRoles={["PATIENT"]} />}>
-              <Route path="/patient" element={<PatientLayout />}>
-                <Route path="dashboard" element={<PatientDashboard />} />
-                <Route path="tokens" element={<Token />} />
-                <Route path="history" element={<MyVisits />} />
-                <Route path="session" element={<SessionSecurity />} />
-                <Route path="profile" element={<PatientProfile />} />
-                <Route path="change-password" element={<ChangePasswordUI />} />
-                <Route path="inbox" element={<UserInbox />} />
-              </Route> 
-            </Route>
-
-            {/* DOCTOR */}
-            <Route element={<RoleRoute allowedRoles={["DOCTOR"]} />}>
-              <Route path="/doctor" element={<DoctorLayout />}>
-                <Route path="dashboard" element={<DoctorDashboard />} />
-                <Route path="profile" element={<DoctorProfile />} />
-                <Route path="queue" element={<DoctorQueue />} />
-                <Route path="templates" element={<DoctorTemplates />} />
-                <Route path="change-password" element={<ChangePasswordUI />} />
-                <Route path="inbox" element={<DoctorInbox />} />
+        <Route element={<StrictLocationRoute />}> {/* =========  GEOFENCING(BLOCKING) ========= */}
+          <Route element={<ProtectedLayout />}>   {/* =========  TRUSTED DEVICE ========= */}
+            <Route element={<RoleDeviceGuard />}>
+              
+              {/* PATIENT */}
+              <Route element={<RoleRoute allowedRoles={["PATIENT"]} />}>
+                <Route path="/patient" element={<PatientLayout />}>
+                  <Route path="dashboard" element={<PatientDashboard />} />
+                  <Route path="tokens" element={<Token />} />
+                  <Route path="history" element={<MyVisits />} />
+                  <Route path="session" element={<SessionSecurity />} />
+                  <Route path="profile" element={<PatientProfile />} />
+                  <Route path="change-password" element={<ChangePasswordUI />} />
+                  <Route path="inbox" element={<UserInbox />} />
+                </Route> 
               </Route>
-            </Route>
 
-            {/* ADMIN */}
-            <Route element={<RoleRoute allowedRoles={["ADMIN"]} />}>
-              <Route path="/admin" element={<AdminLayout />}>
-                <Route path="dashboard" element={<AdminDashboard />} />
-                <Route path="doctors" element={<DoctorManagement />} />
-                <Route path="departments" element={<DepartmentManagement />} />
-                <Route path="queue-monitor" element={<QueueMonitor />} />
-                <Route path="qr-scanner" element={<AdminPatientQrScanner />} />
-                <Route path="medicine" element={<Medicine/>}/>
-                <Route path="analytics" element={<AnalyticsDashboard />} />
-                <Route path="settings" element={<ChangePasswordUI />} />
-                <Route path="messaging" element={<AdminMessagingPanel />} />
-                <Route path="inbox" element={<AdminInbox />} />
-                <Route path="reset-mfa" element={<AdminResetMfa />} />
+              {/* DOCTOR */}
+              <Route element={<RoleRoute allowedRoles={["DOCTOR"]} />}>
+                <Route path="/doctor" element={<DoctorLayout />}>
+                  <Route path="dashboard" element={<DoctorDashboard />} />
+                  <Route path="profile" element={<DoctorProfile />} />
+                  <Route path="queue" element={<DoctorQueue />} />
+                  <Route path="templates" element={<DoctorTemplates />} />
+                  <Route path="session" element={<DoctorSession />} />
+                  <Route path="change-password" element={<ChangePasswordUI />} />
+                  <Route path="inbox" element={<DoctorInbox />} />
+                </Route>
+              </Route>
+
+              {/* ADMIN */}
+              <Route element={<RoleRoute allowedRoles={["ADMIN"]} />}>
+                <Route path="/admin" element={<AdminLayout />}>
+                  <Route path="dashboard" element={<AdminDashboard />} />
+                  <Route path="doctors" element={<DoctorManagement />} />
+                  <Route path="departments" element={<DepartmentManagement />} />
+                  <Route path="queue-monitor" element={<QueueMonitor />} />
+                  <Route path="qr-scanner" element={<AdminPatientQrScanner />} />
+                  <Route path="medicine" element={<Medicine/>}/>
+                  <Route path="analytics" element={<AnalyticsDashboard />} />
+                  <Route path="settings" element={<ChangePasswordUI />} />
+                  <Route path="messaging" element={<AdminMessagingPanel />} />
+                  <Route path="inbox" element={<AdminInbox />} />
+                  <Route path="reset-mfa" element={<AdminResetMfa />} />
+                </Route>
               </Route>
             </Route>
           </Route>

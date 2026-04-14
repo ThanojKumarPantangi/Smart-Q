@@ -13,6 +13,7 @@
   "license": "ISC",
   "description": "",
   "dependencies": {
+    "@turf/turf": "^7.3.4",
     "@upstash/redis": "^1.36.2",
     "axios": "^1.13.5",
     "bcrypt": "^6.0.0",

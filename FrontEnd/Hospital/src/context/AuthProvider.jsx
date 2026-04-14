@@ -16,6 +16,7 @@ export const AuthProvider = ({ children }) => {
     try {
       const res = await api.get("/api/auth/me");
       setUser(res.data);
+      localStorage.setItem("user", JSON.stringify(res.data.role));
       localStorage.setItem("isAuthInitialized", "true");
     } catch (err) {
       if (err?.response?.status === 401) {

@@ -179,10 +179,10 @@ const DoctorNavbar = () => {
                   <div className="h-px bg-gray-100 dark:bg-gray-800 my-1 lg:hidden" />
                   
                   <button 
-                    onClick={() => navigate("/doctor/profile")} 
+                    onClick={() => navigate("/doctor/session")} 
                     className="w-full flex items-center gap-2 px-3 py-2 text-sm text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-lg transition-colors"
                   >
-                    <UserCog className="w-4 h-4 text-gray-400" /> Edit Profile
+                    <Users className="w-4 h-4 text-gray-400" /> Session & Settings
                   </button>
 
                   <button 

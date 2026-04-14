@@ -45,6 +45,8 @@ export const getLocationFromIp = async (ip, redis) => {
       region: data.region || null,
       country: data.country || null,
       timezone: data.timezone || null,
+      lat: Number(data.loc.split(",")[0]),
+      lng: Number(data.loc.split(",")[1]),
     };
 
     // 3. Store in Redis with TTL 

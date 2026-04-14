@@ -316,7 +316,6 @@ const Login = () => {
           password: password,       
         },
       );
-
       sessionStorage.setItem("mfaEmail",email.trim())
 
       //MFA Setup Required
@@ -337,7 +336,6 @@ const Login = () => {
       navigateBasedOnRole(res?.data?.role);
       
     } catch (err) {
-
       const message =
         err.response?.data?.message || "Authentication failed";
 

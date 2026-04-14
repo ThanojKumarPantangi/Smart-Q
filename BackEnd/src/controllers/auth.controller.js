@@ -16,6 +16,7 @@ export const login = async (req, res) => {
 
     const result = await loginService(email, password, req);
 
+    // MFA setup required
     if (result.mfaSetupRequired) {
       return res.json({
         mfaSetupRequired: true,
@@ -23,7 +24,7 @@ export const login = async (req, res) => {
       });
     }
 
-    // If MFA required → do NOT create session yet
+    // MFA verification required
     if (result.mfaRequired) {
       return res.status(200).json({
         mfaRequired: true,
@@ -31,7 +32,7 @@ export const login = async (req, res) => {
       });
     }
 
-    // Normal login (PATIENT)
+    // Normal login
     const { accessToken, refreshToken, user } = result;
 
     res.cookie(
@@ -46,7 +47,6 @@ export const login = async (req, res) => {
       getCookieOptions(8 * 24 * 60 * 60 * 1000)
     );
 
-
     return res.json({
       message: "Login successful",
       role: user.role,
@@ -54,7 +54,13 @@ export const login = async (req, res) => {
     });
 
   } catch (err) {
-    return res.status(401).json({ message: err.message });
+    // Preserve service error status
+    const status = err.status || 401;
+
+    return res.status(status).json({
+      message: err.message || "Login failed",
+      code: err.code || "LOGIN_FAILED",
+    });
   }
 };
 

@@ -83,14 +83,14 @@ app.use("/api/consultations", consultationRoutes);
 app.use("/api/turn-credentials", turnRoutes);
 
 
-(async () => {
-  try {
-    await redis.set("healthcheck", "ok");
-    console.log("Redis Connected");
-  } catch (err) {
-    console.error("Redis Connection Failed", err);
-  }
-})();
+// (async () => {
+//   try {
+//     await redis.set("healthcheck", "ok");
+//     console.log("Redis Connected");
+//   } catch (err) {
+//     console.error("Redis Connection Failed", err);
+//   }
+// })();
 
 
 export default app;
