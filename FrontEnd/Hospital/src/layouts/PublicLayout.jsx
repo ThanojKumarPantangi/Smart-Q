@@ -4,14 +4,15 @@ import HospitalIcon from "../components/icon/HospitalIcon";
 import { motion } from "framer-motion";
 import useLocationPermission from "../hooks/useLocationPermission.js";
 import LocationPopup from "../components/Location/LocationPopup.jsx";
-import { useState } from "react";
+import { useState} from "react";
 
 function PublicLayout() {
   const { isAllowed, isLoading, requestLocation } = useLocationPermission();
 
- const [isClosed, setIsClosed] = useState(false);
+  const [isClosed, setIsClosed] = useState(false);
 
-  const showPopup = !isLoading && isAllowed !== true && !isClosed;
+  const showPopup = 
+        !isLoading && isAllowed !== true && !isClosed;
 
   return (
     <>
@@ -19,8 +20,9 @@ function PublicLayout() {
         <LocationPopup
           mode="soft"
           onAllow={async () => {
+            setIsClosed(true)
             const success = await requestLocation();
-            if (success) setIsClosed(true);
+            if (!success) setIsClosed(false);
           }}
           onClose={() => setIsClosed(true)}
           isAllowed={isAllowed}

@@ -13,7 +13,7 @@ function StrictLocationRoute() {
 
   const isPrivileged = role === "DOCTOR" || role === "ADMIN";
 
-   useEffect(() => {
+  useEffect(() => {
     if (isPrivileged && !isLoading && isAllowed === null) {
       requestLocation();
     }
