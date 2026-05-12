@@ -8,7 +8,7 @@ Smart Q is a modern, production-ready hospital queue management system that digi
 
 ## 🔍 Problem Statement
 
-Hospitals and clinics often rely on manual token systems and lack real-time visibility, which causes unpredictable waits, overcrowding, poor prioritization of emergencies/seniors, and inefficient coordination between staff.
+Hospitals and clinics often rely on manual token systems and lack real-time visibility, which causes unpredictable waits, overcrowding, poor prioritization of emergencies / seniors, and inefficient coordination between staff.
 
 ---
 
