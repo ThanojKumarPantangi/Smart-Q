@@ -3,7 +3,21 @@ import { io } from "socket.io-client";
 import { SocketContext } from "./SocketContext";
 
 export const SocketProvider = ({ children }) => {
-  const socketRef = useRef(null);
+  /* ================================
+     CREATE SOCKET IMMEDIATELY
+  ================================= */
+
+  const socketRef = useRef(
+    io(import.meta.env.VITE_API_URL, {
+      withCredentials: true,
+      autoConnect: false,
+      transports: ["websocket"],
+      reconnection: true,
+      reconnectionAttempts: Infinity,
+      reconnectionDelay: 2000,
+    })
+  );
+
   const [isConnected, setIsConnected] = useState(false);
 
   /* ================================
@@ -11,17 +25,11 @@ export const SocketProvider = ({ children }) => {
   ================================= */
 
   const handleConnect = useCallback(() => {
-    setIsConnected((prev) => {
-      if (!prev) return true;
-      return prev;
-    });
+    setIsConnected(true);
   }, []);
 
   const handleDisconnect = useCallback(() => {
-    setIsConnected((prev) => {
-      if (prev) return false;
-      return prev;
-    });
+    setIsConnected(false);
   }, []);
 
   const handleConnectError = useCallback((err) => {
@@ -29,20 +37,13 @@ export const SocketProvider = ({ children }) => {
   }, []);
 
   /* ================================
-     SOCKET INITIALIZATION
+     ATTACH EVENTS
   ================================= */
 
   useEffect(() => {
-    const socket = io(import.meta.env.VITE_API_URL, {
-      withCredentials: true,
-      autoConnect: false,
-      transports: ["websocket"],
-      reconnection: true,
-      reconnectionAttempts: Infinity,
-      reconnectionDelay: 2000,
-    });
+    const socket = socketRef.current;
 
-    socketRef.current = socket;
+    if (!socket) return;
 
     socket.on("connect", handleConnect);
     socket.on("disconnect", handleDisconnect);
@@ -54,7 +55,6 @@ export const SocketProvider = ({ children }) => {
       socket.off("connect_error", handleConnectError);
 
       socket.disconnect();
-      socketRef.current = null;
       setIsConnected(false);
     };
   }, [handleConnect, handleDisconnect, handleConnectError]);
@@ -65,6 +65,7 @@ export const SocketProvider = ({ children }) => {
 
   const connectSocket = useCallback(() => {
     const socket = socketRef.current;
+
     if (!socket) return;
 
     if (!socket.connected) {
@@ -78,6 +79,7 @@ export const SocketProvider = ({ children }) => {
 
   const disconnectSocket = useCallback(() => {
     const socket = socketRef.current;
+
     if (!socket) return;
 
     if (socket.connected) {

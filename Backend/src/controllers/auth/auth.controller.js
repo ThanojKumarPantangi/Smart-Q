@@ -90,7 +90,6 @@ export const getMe = async (req, res) => {
       name: user.name,
       email: user.email,
       role: user.role,
-      phone: user.phone,
     });
   } catch (err) {
     return res.status(500).json({

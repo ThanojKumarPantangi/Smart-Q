@@ -30,26 +30,31 @@ const AuthInitializer = () => {
     const savedUser = localStorage.getItem("user");
 
     if (savedUser) {
-      dispatch(setUser(JSON.parse(savedUser)));
+      try {
+        dispatch(setUser(JSON.parse(savedUser)));
+      } catch (error) {
+        console.error("Invalid saved user:", error);
+        localStorage.removeItem("user");
+        dispatch(clearUser());
+      }
     } else {
       dispatch(clearUser());
     }
 
     dispatch(finishAuthLoading());
-  }, []);
+  }, [dispatch]);
 
   /* ================= SOCKET ================= */
 
   useEffect(() => {
     if (loading) return;
 
-    if (!user) {
+    if (user?.id) {
+      connectSocket();
+    } else {
       disconnectSocket();
-      return;
     }
-
-    connectSocket();
-  }, [user, loading, connectSocket, disconnectSocket]);
+  }, [ user?.id,loading,connectSocket,disconnectSocket ]);
 
   return null;
 };
