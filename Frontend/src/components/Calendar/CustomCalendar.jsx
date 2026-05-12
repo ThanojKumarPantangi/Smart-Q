@@ -31,8 +31,10 @@ const CustomCalendar = ({ selectedDate, onDateSelect }) => {
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
   const BASE_YEAR = currentMonth.getFullYear();
   const RANGE = 12;
-  const YEARS = Array.from({ length: RANGE * 2 + 1 }, (_, i) => BASE_YEAR - RANGE + i);
-
+  const YEARS = Array.from(
+    { length: RANGE + 1 },
+    (_, i) => new Date().getFullYear() - i
+  );
   // --- ANIMATION VARIANTS ---
   const slideVariants = {
     enter: { x: 20, opacity: 0, scale: 0.95 },
