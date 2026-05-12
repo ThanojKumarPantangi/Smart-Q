@@ -1,6 +1,6 @@
 import crypto from "crypto";
 import bcrypt from "bcrypt";
-import LoginVerification from "../../models/loginVerification.model.js";;
+import LoginVerification from "../../models/LoginVerification.model.js";;
 import User from "../../models/user.model.js";
 import Device from "../../models/device.model.js";
 import UserSecurity from "../../models/userSecurity.model.js";
