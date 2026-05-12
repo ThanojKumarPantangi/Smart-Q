@@ -1,47 +1,72 @@
 import * as turf from "@turf/turf";
 
+// - If distance is too large (>80km), block access
+// - If distance is moderately different (>30km), mark as suspicious and block
+// - If locations are close enough, allow access
+// This helps prevent location spoofing, VPN misuse, and fake check-ins.
+
 function verifyBothLocations(gpsLocation, ipLocation) {
-  if(!gpsLocation || !ipLocation){
-    return {
-      status: "success",
-      isInsideGeofence: true,
-      isLocationConsistent: false,
-      distance: null,
-      suspicious: true,
-      reason: "IP location unavailable"
-    };
-  }  
+  if (!gpsLocation || !ipLocation) {
+    const error = new Error("IP location unavailable");
+
+    error.code = "LOCATION_VERIFICATION_FAILED";
+    error.status = 403;
+
+    throw error;
+  }
+
   // 1. Create points
   const gpsPoint = turf.point([gpsLocation.lng, gpsLocation.lat]);
   const ipPoint = turf.point([ipLocation.lng, ipLocation.lat]);
 
   // 2. Distance
-  const distance = turf.distance(gpsPoint, ipPoint, { units: "kilometers" });
+  const distance = turf.distance(gpsPoint, ipPoint, {
+    units: "kilometers",
+  });
 
-  const SAFE_DISTANCE_KM = 30;   
-  const HARD_LIMIT_KM = 80;     
+  const SAFE_DISTANCE_KM = 30;
+  const HARD_LIMIT_KM = 80;
 
   let isLocationConsistent = true;
-  let suspicious = false;
-  let status = "success";
 
   if (distance > HARD_LIMIT_KM) {
-    status = "fail";         
-    isLocationConsistent = false;
-  } else if (distance > SAFE_DISTANCE_KM) {
-    suspicious = true;        
-    isLocationConsistent = false;
+    const error = new Error("Location verification failed");
+
+    error.code = "LOCATION_VERIFICATION_FAILED";
+    error.status = 403;
+    error.details = {
+      distance,
+      ipCity: ipLocation.city,
+      ipRegion: ipLocation.region,
+    };
+
+    throw error;
   }
 
-  // 3. Final decision
+  if (distance > SAFE_DISTANCE_KM) {
+    const error = new Error(
+      "Suspicious location detected (GPS/IP mismatch)"
+    );
+
+    error.code = "SUSPICIOUS_LOCATION";
+    error.status = 403;
+    error.details = {
+      distance,
+      ipCity: ipLocation.city,
+      ipRegion: ipLocation.region,
+    };
+
+    throw error;
+  }
+
   return {
-    status,
+    status: "success",
     isInsideGeofence: gpsLocation.isInsideGeofence,
     isLocationConsistent,
     distance,
-    suspicious,
+    suspicious: false,
     ipCity: ipLocation.city,
-    ipRegion: ipLocation.region
+    ipRegion: ipLocation.region,
   };
 }
 

@@ -244,7 +244,7 @@ export const getNextToken = async (departmentId, doctorId) => {
       assignedDoctor: doctorId,
       calledAt: new Date(),
     },
-    { new: true }
+    { returnDocument: "after" }
   ).populate("patient", "name");
 
   if (!nextToken) {

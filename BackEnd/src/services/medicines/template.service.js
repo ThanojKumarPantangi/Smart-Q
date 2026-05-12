@@ -50,7 +50,7 @@ export const deleteTemplate = async (doctorId, templateId) => {
       isActive: true,
     },
     { isActive: false },
-    { new: true }
+    { returnDocument: "after" }
   );
 
   return updatedTemplate; // null if not found
@@ -73,7 +73,7 @@ export const updateTemplate = async (doctorId, templateId, data) => {
       isActive: true,
     },
     { $set: data },
-    { new: true, runValidators: true }
+    { returnDocument: "after", runValidators: true }
   );
 
   return updated;

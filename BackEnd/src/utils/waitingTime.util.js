@@ -4,18 +4,18 @@ export const calculateWaitingTime = ({
 }) => {
   const slot = slotDurationMinutes || 10;
 
-  // Patient is next
+  // Patient is next → still needs current consultation slot time
   if (patientsAhead <= 0) {
     return {
-        patientsAhead: 0,
-        minMinutes:0,
-        maxMinutes:0,
+      patientsAhead: 0,
+      minMinutes: slot,
+      maxMinutes: Math.ceil(slot * 1.2), 
     };
   }
 
   const baseMinutes = patientsAhead * slot;
 
-  // Conservative buffer (30–40%)
+  // Conservative buffer
   const minMinutes = Math.ceil(baseMinutes);
   const maxMinutes = Math.ceil(baseMinutes * 1.4);
 

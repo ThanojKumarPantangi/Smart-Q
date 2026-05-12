@@ -13,7 +13,7 @@ export const startSecurityCleanupCron = () => {
     return;
   }
 
-  console.log("Security cleanup cron started...");
+  console.log("Cleanup cron started...");
 
   cron.schedule(
     "0 3 * * *",

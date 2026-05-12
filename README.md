@@ -42,7 +42,7 @@ Smart Q digitizes token issuance, enforces priority-based ordering (`EMERGENCY` 
 ## 🧱 Tech Stack (high level)
 
 **Frontend:** React (Vite), react-router-dom, tailwindcss, socket.io-client, recharts, framer-motion, jwt-decode, qr-scanner  
-**Backend:** Node.js, Express, MongoDB (Mongoose), JWT, Socket.IO, bcrypt, nodemailer, node-cron, qrcode, razorpay, express-rate-limit, mongo-sanitize
+**Backend:** Node.js, Express, MongoDB (Mongoose), JWT, Socket.IO, bcrypt, node-cron, qrcode, razorpay, express-rate-limit, mongo-sanitize
 
 ---
 

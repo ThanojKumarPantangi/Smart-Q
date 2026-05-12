@@ -146,7 +146,7 @@ export const updateDoctorProfileByRole = async ({
   profile = await DoctorProfile.findOneAndUpdate(
     { user: targetUserId },
     { $set: updateData },
-    { new: true, runValidators: true }
+    { returnDocument: "after", runValidators: true }
   );
 
   return profile;

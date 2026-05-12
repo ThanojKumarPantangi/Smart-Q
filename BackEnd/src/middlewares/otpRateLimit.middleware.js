@@ -1,7 +1,17 @@
-import OTP from "../models/otp.model.js";
+import redis from "../config/redisClient.js";
+import { Ratelimit } from "@upstash/ratelimit";
 
-const OTP_WINDOW_MINUTES = 10;
-const MAX_OTP_REQUESTS = 3;
+/* ---------- OTP Limiter ---------- */
+/*
+   3 OTP requests per 10 minutes per email
+*/
+
+const otpLimiter = new Ratelimit({
+  redis,
+  limiter: Ratelimit.slidingWindow(3, "10 m"),
+  analytics: true,
+  prefix: "otp-limit",
+});
 
 export const otpRateLimit = async (req, res, next) => {
   try {
@@ -13,16 +23,12 @@ export const otpRateLimit = async (req, res, next) => {
       });
     }
 
-    const windowStart = new Date(
-      Date.now() - OTP_WINDOW_MINUTES * 60 * 1000
-    );
+    const identifier = `otp:${email.toLowerCase().trim()}`;
 
-    const recentOtpCount = await OTP.countDocuments({
-      email,
-      createdAt: { $gte: windowStart },
-    });
+    const { success, limit, remaining, reset } =
+      await otpLimiter.limit(identifier);
 
-    if (recentOtpCount >= MAX_OTP_REQUESTS) {
+    if (!success) {
       return res.status(429).json({
         message: "Too many OTP requests. Please try again later.",
       });
@@ -31,8 +37,7 @@ export const otpRateLimit = async (req, res, next) => {
     next();
   } catch (error) {
     console.error("OTP rate limiter error:", error);
-    return res.status(500).json({
-      message: "OTP rate limit error",
-    });
+
+    next(); // fail open
   }
 };

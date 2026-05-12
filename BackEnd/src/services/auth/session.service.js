@@ -40,7 +40,7 @@ export const createSession = async (user, req, cleanIp,location,deviceId=null) =
     role: user.role,
     device: req.headers["user-agent"]?.substring(0, 120),
     ipAddress: cleanIp,
-    location: location || null,
+    location: location || {},
     isActive: true,
     deviceId,
     absoluteExpiresAt: absoluteExpiry,

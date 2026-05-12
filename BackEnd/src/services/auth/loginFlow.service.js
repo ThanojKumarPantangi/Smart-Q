@@ -18,10 +18,12 @@ export const evaluateLoginRisk = async ({
 
   const location = await getLocationFromIp(cleanIp, redis);
   const currentCountry = location?.country || null;
-  
+
   let existingDevice = null;
   let similarDevice = null;
+  let sameDeviceIdRecord = null;
 
+  // Exact device match using deviceId + deviceSecret
   if (deviceId && deviceSecret) {
     const device = await Device.findOne({
       user: user._id,
@@ -40,83 +42,162 @@ export const evaluateLoginRisk = async ({
     }
   }
 
-  if (!existingDevice && userAgent) {
+  /*
+    Same deviceId exists but secret missing / invalid
+    → known device but trust proof failed
+  */
+  if (!existingDevice && deviceId) {
+    sameDeviceIdRecord = await Device.findOne({
+      user: user._id,
+      deviceId,
+    });
+  }
+
+  /*
+    Similar device match only if:
+    - exact trusted device not found
+    - same deviceId record not found
+  */
+  if (!existingDevice && !sameDeviceIdRecord && userAgent) {
     similarDevice = await Device.findOne({
       user: user._id,
       userAgent,
       lastCountry: currentCountry || undefined,
     });
+
+    /*
+      If similar device is already trusted,
+      treat it as NEW device.
+
+      Prevents:
+      incognito login
+      → replacing old trusted device
+    */
+    if (similarDevice?.isTrusted) {
+      similarDevice = null;
+
+      // Extra risk because trusted device proof failed
+      riskScore += 20;
+    }
   }
 
+  /*
+    CASE 1:
+    Exact trusted device match
+    → lowest risk path
+  */
   if (existingDevice) {
     const lastUsed = new Date(existingDevice.lastUsedAt);
-    const diffDays = (now - lastUsed) / (1000 * 60 * 60 * 24);
+    const diffDays =
+      (now - lastUsed) / (1000 * 60 * 60 * 24);
 
+    // Device unused for too long
     if (diffDays > DEVICE_EXPIRY_DAYS) {
       riskScore += 40;
     }
 
+    // IP changed from previous login
     if (existingDevice.lastIp !== cleanIp) {
       riskScore += 20;
     }
 
-    if (
-      existingDevice.lastCountry &&
-      currentCountry &&
-      existingDevice.lastCountry !== currentCountry
-    ) {
+    // Country changed from previous trusted login
+    if (existingDevice.lastCountry && currentCountry && existingDevice.lastCountry !== currentCountry) {
       riskScore += 50;
     }
 
     const existingUA = existingDevice.userAgent || "";
     const currentUA = userAgent || "";
 
-    if (
-      existingUA &&
-      currentUA &&
-      !currentUA.includes(existingUA.split(" ")[0])
-    ) {
+    // Browser / platform looks different
+    if (existingUA && currentUA && !currentUA.includes(existingUA.split(" ")[0])) {
       riskScore += 15;
     }
 
+    // Device exists but not marked trusted
     if (!existingDevice.isTrusted) {
       riskScore += 20;
     }
 
-    if (
-      existingDevice.trustExpiresAt &&
-      existingDevice.trustExpiresAt < now
+    // Trusted device expired
+    if ( existingDevice.trustExpiresAt && existingDevice.trustExpiresAt < now
     ) {
       riskScore += 30;
     }
+  }
 
-  } else if (similarDevice) {
+  /*
+    CASE 2:
+    Same deviceId found
+    but secret missing / invalid
+
+    Known device,
+    but trust proof failed
+  */
+  else if (sameDeviceIdRecord) {
+    // Medium risk because device is known
+    // but secure proof is missing
+    riskScore += 30;
+
+    // IP changed
+    if (sameDeviceIdRecord.lastIp !== cleanIp) {
+      riskScore += 15;
+    }
+
+    // Country changed
+    if (sameDeviceIdRecord.lastCountry && currentCountry && sameDeviceIdRecord.lastCountry !== currentCountry) {
+      riskScore += 40;
+    }
+  }
+
+  /*
+    CASE 3:
+    Similar untrusted device
+
+    Same browser/device pattern
+    but not exact device proof
+  */
+  else if (similarDevice) {
+    // Lower than new device
+    // but still requires caution
     riskScore += 25;
 
+    // IP changed
     if (similarDevice.lastIp !== cleanIp) {
       riskScore += 15;
     }
 
-    if (
-      similarDevice.lastCountry &&
-      currentCountry &&
-      similarDevice.lastCountry !== currentCountry
-    ) {
+    // Country changed
+    if (similarDevice.lastCountry && currentCountry && similarDevice.lastCountry !== currentCountry) {
       riskScore += 40;
     }
+  }
 
-  } else {
+  /*
+    CASE 4:
+    Completely new device
+
+    Highest normal device risk
+  */
+  else {
     riskScore += 40;
   }
 
-  if (
-    security.lastLoginCountry &&
-    currentCountry &&
-    security.lastLoginCountry !== currentCountry
+  /*
+    Country changed from previous account login
+    (not just device history)
+  */
+  if (security.lastLoginCountry && currentCountry && security.lastLoginCountry !== currentCountry
   ) {
     riskScore += 30;
   }
 
+  /*
+    IP abuse tracking
+
+    Too many attempts from same IP
+    within short time window
+  */
   const key = `login:ip:${cleanIp}`;
   const attempts = await redis.incr(key);
 
@@ -124,10 +205,14 @@ export const evaluateLoginRisk = async ({
     await redis.expire(key, 60);
   }
 
+  // Suspicious repeated login attempts
   if (attempts > 10) {
     riskScore += 60;
   }
 
+  /*
+    ADMIN accounts require stricter security
+  */
   if (user.role === "ADMIN") {
     riskScore += 20;
   }
@@ -136,8 +221,9 @@ export const evaluateLoginRisk = async ({
     riskScore,
     location,
     currentCountry,
-    existingDevice, 
-    similarDevice, 
+    existingDevice,
+    sameDeviceIdRecord,
+    similarDevice,
   };
 };
 

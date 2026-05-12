@@ -83,9 +83,7 @@ export const initSocket = (server) => {
     addSocketToSession(sessionId, socket.id);
 
     console.log(`Client connected ${socket.id} (user ${userId})`);
-
-    
-
+  
     /* ============================
        USER PRIVATE ROOM
     ============================ */
@@ -233,7 +231,7 @@ export const initSocket = (server) => {
                 startedAt: new Date()
               }
             },
-            { new: true }
+            { returnDocument: "after" }
           );
 
           if (!session) {
@@ -264,7 +262,7 @@ export const initSocket = (server) => {
                 patientJoined: true
               }
             },
-            { new: true }
+            { returnDocument: "after" }
           );
 
           if (!session) {

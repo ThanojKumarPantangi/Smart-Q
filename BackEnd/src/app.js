@@ -4,23 +4,30 @@ import cookieParser from "cookie-parser";
 import cors from "cors";
 import redis  from "./config/redisClient.js";
 
-import authRoutes from "./routes/auth.routes.js";
-import queueRoutes from "./routes/queue.routes.js";
-import visitRoutes from "./routes/visit.routes.js";
-import adminRoutes from "./routes/admin.routes.js";
-import otpRoutes from "./routes/otp.routes.js";
-import analyticsRoutes from "./routes/analytics.routes.js";
-import tvRoutes from "./routes/tv.routes.js";
-import departmentRoutes from "./routes/department.route.js";
-import doctorRoutes from "./routes/doctorProfile.routes.js";
-import messageRoutes from "./routes/message.routes.js";
-import sessionRoutes from "./routes/session.routes.js";
-import userRoutes from "./routes/user.routes.js";
-import patientProfileRoutes from "./routes/patientProfile.routes.js";
-import medicineRoutes from "./routes/medicine.routes.js";
-import templateRoutes from "./routes/template.routes.js";
-import consultationRoutes from "./routes/consultation.routes.js";
-import turnRoutes from "./routes/turn.routes.js";
+import authRoutes from "./routes/auth/auth.routes.js";
+import queueRoutes from "./routes/queue/queue.routes.js";
+import visitRoutes from "./routes/visit/visit.routes.js";
+import adminRoutes from "./routes/user/admin.routes.js";
+import otpRoutes from "./routes/auth/otp.routes.js";
+import analyticsRoutes from "./routes/analytics/analytics.routes.js";
+import tvRoutes from "./routes/tv/tv.routes.js";
+import departmentRoutes from "./routes/department/department.route.js";
+import doctorRoutes from "./routes/user/doctorProfile.routes.js";
+import messageRoutes from "./routes/message/message.routes.js";
+import sessionRoutes from "./routes/auth/session.routes.js";
+import userRoutes from "./routes/user/user.routes.js";
+import patientProfileRoutes from "./routes/user/patientProfile.routes.js";
+import medicineRoutes from "./routes/medicines/medicine.routes.js";
+import templateRoutes from "./routes/medicines/template.routes.js";
+import consultationRoutes from "./routes/consultation/consultation.routes.js";
+import turnRoutes from "./routes/auth/turn.routes.js";
+import lyricRoutes from "./routes/audio/lyric.routes.js";
+import audioRoutes from "./routes/audio/audio.routes.js";
+import searchRoutes from "./routes/audio/search.routes.js";
+import recentRoutes from "./routes/audio/recent.routes.js";
+import playlistRoutes from "./routes/audio/playlist.routes.js";
+import artistRoutes from "./routes/audio/artist.routes.js";
+import pushSubscriptionRoutes from "./routes/notification/pushSubscription.routes.js";
 
 import {globalLimiter} from "./middlewares/rateLimiter.middleware.js";
 
@@ -38,15 +45,10 @@ app.use(
   })
 );
 
-
 /* ------------------ Health check ------------------ */
 app.get("/health", (req, res) => {
   res.json({ status: "OK" });
 });
-
-/* ------------------ Security: Rate limiter ------------------ */
-
-// app.use("/api", globalLimiter);
 
 /* ------------------ Security: Mongo sanitize ------------------ */
 app.use((req, res, next) => {
@@ -62,26 +64,37 @@ app.use((req, res, next) => {
   next();
 });
 
-
 /* ------------------ Routes ------------------ */
 app.use("/api/auth",authRoutes);
-app.use("/api/queue",queueRoutes);
-app.use("/api/visits", visitRoutes);
-app.use("/api/admin", adminRoutes);
-app.use("/api/otp", otpRoutes);
-app.use("/api/analytics", analyticsRoutes);
-app.use("/api/tv", tvRoutes);
-app.use("/api/departments", departmentRoutes);
-app.use("/api/doctorProfile", doctorRoutes);
-app.use("/api/messages", messageRoutes);
-app.use("/api/sessions", sessionRoutes);
-app.use("/api/users",userRoutes);
-app.use("/api/patient-profile", patientProfileRoutes);
-app.use("/api/medicines", medicineRoutes);
-app.use("/api/templates", templateRoutes);
-app.use("/api/consultations", consultationRoutes);
-app.use("/api/turn-credentials", turnRoutes);
+app.use("/api/queue",globalLimiter,queueRoutes);
+app.use("/api/visits",globalLimiter, visitRoutes);
+app.use("/api/admin",globalLimiter, adminRoutes);
+app.use("/api/otp", globalLimiter,otpRoutes);
+app.use("/api/analytics",globalLimiter, analyticsRoutes);
+app.use("/api/tv",globalLimiter, tvRoutes);
+app.use("/api/departments",globalLimiter, departmentRoutes);
+app.use("/api/doctorProfile",globalLimiter, doctorRoutes);
+app.use("/api/messages",globalLimiter, messageRoutes);
+app.use("/api/sessions",globalLimiter, sessionRoutes);
+app.use("/api/users",globalLimiter,userRoutes);
+app.use("/api/patient-profile",globalLimiter, patientProfileRoutes);
+app.use("/api/medicines",globalLimiter, medicineRoutes);
+app.use("/api/templates",globalLimiter, templateRoutes);
+app.use("/api/consultations",globalLimiter, consultationRoutes);
+app.use("/api/turn-credentials",globalLimiter, turnRoutes);
 
+// Audio Routes
+app.use("/api/lyrics",globalLimiter,lyricRoutes);
+app.use("/api/audio",globalLimiter,audioRoutes);
+app.use("/api/search",globalLimiter,searchRoutes);
+app.use("/api/recent",globalLimiter,recentRoutes);
+app.use("/api/playlist",globalLimiter,playlistRoutes);
+app.use("/api/artist",globalLimiter,artistRoutes);
+
+app.use("/api/push",globalLimiter, pushSubscriptionRoutes);
+
+
+// REDIS CONNECTION CHECK
 
 // (async () => {
 //   try {

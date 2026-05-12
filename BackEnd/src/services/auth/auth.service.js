@@ -9,8 +9,8 @@ import { createSession } from "./session.service.js";
 import { issueTokens } from "./token.service.js";
 import { createSecurityEvent, sendSecurityEmail } from "./securityAlert.service.js";
 import {updateDeviceRecord} from "./deviceSecurity.service.js"
-import { isInsideHospital } from "../../middlewares/geofencing.middleware.js";
 import verifyBothLocations from "../../utils/verfiyLocation.util.js"
+import {validateLoginGeofence} from "./checkLoginGeofence.service.js"
 const BCRYPT_ROUNDS = parseInt(process.env.BCRYPT_ROUNDS || "12", 10);
 
 export const loginService = async (email, password, req) => {
@@ -25,31 +25,7 @@ export const loginService = async (email, password, req) => {
   if (!security) security = await UserSecurity.create({ user: user._id });
 
   // GEOFENCING ONLY FOR ADMIN & DOCTOR
-  if (user.role === "ADMIN" || user.role === "DOCTOR") {
-    try {
-      const inside = await isInsideHospital(req);
-      if (!inside?.isInsideGeofence) {
-        const error = new Error("You are outside the hospital area");
-        error.code = "OUT_OF_GEOFENCE";
-        error.status = 403;
-        throw error;
-      }
-    } catch (err) {
-      // Preserve known errors
-      if (
-        err.code === "OUT_OF_GEOFENCE" ||
-        err.code === "LOCATION_REQUIRED" ||
-        err.code === "INVALID_LOCATION"
-      ) {
-        throw err;
-      }
-
-      const error = new Error("Location verification failed");
-      error.code = "LOCATION_CHECK_FAILED";
-      error.status = 500;
-      throw error;
-    }
-  }
+  await validateLoginGeofence(user, req);
 
   const passwordMatch = await bcrypt.compare(password, user.password);
   if (!passwordMatch) {
@@ -80,6 +56,7 @@ export const loginService = async (email, password, req) => {
     location,
     currentCountry,
     existingDevice,
+    sameDeviceIdRecord,
     similarDevice,
   } = await evaluateLoginRisk({
     user,
@@ -114,36 +91,27 @@ export const loginService = async (email, password, req) => {
     throw new Error("Suspicious login attempt detected.");
   }
 
+  // Verify whether GPS location and IP location are reasonably consistent.
+
   // if (req.gpsLocation) {
-  //   const result = verifyBothLocations(req.gpsLocation, location);
-
-  //   if (result.status !== "success" || result.suspicious) {
-  //     const error = new Error(
-  //       result.suspicious
-  //         ? "Suspicious location detected (GPS/IP mismatch)"
-  //         : result.reason || "Location verification failed"
-  //     );
-
-  //     error.code = result.suspicious
-  //       ? "SUSPICIOUS_LOCATION"
-  //       : "LOCATION_VERIFICATION_FAILED";
-
-  //     error.status = 403;
-
-  //     throw error;
-  //   }
-
+  //   verifyBothLocations(req.gpsLocation, location);
   // }
 
   const mfaResult = await handleMfaFlow(
     user,
     security,
     deviceId,
+    deviceSecret,
+    location,
+    cleanIp,
+    userAgent,
     existingDevice,
-    riskScore,
+    riskScore
   );
 
-  if (mfaResult) return mfaResult;
+  if (mfaResult) {
+    return mfaResult;
+  }
 
   await updateDeviceRecord(
     user,
@@ -151,6 +119,7 @@ export const loginService = async (email, password, req) => {
     cleanIp,
     userAgent,
     existingDevice,
+    sameDeviceIdRecord,
     similarDevice,
     currentCountry,
     deviceSecret
@@ -240,30 +209,118 @@ export const doctorSignupService = async ({
   return doctor;
 };
 
-export const trustDeviceService = async (userId, deviceId,role) => {
+export const trustDeviceService = async (
+  userId,
+  deviceId,
+  role
+) => {
   const device = await Device.findOne({
     user: userId,
     deviceId,
+    revoked: false,
   });
 
   if (!device) {
     throw new Error("Device not found");
   }
 
+  /*
+    Trusted device limits
+    PATIENT → 3
+    DOCTOR → 2
+    ADMIN → 1
+  */
+
+  let maxTrustedDevices = 3;
   let duration;
 
   if (role === "PATIENT") {
-    duration = 30 * 24 * 60 * 60 * 1000; 
-  } else if (role === "DOCTOR") {
-    duration = 24 * 60 * 60 * 1000; 
-  } else if (role === "ADMIN") {
+    maxTrustedDevices = 3;
+    duration = 30 * 24 * 60 * 60 * 1000;
+  } 
+  else if (role === "DOCTOR") {
+    maxTrustedDevices = 2;
+    duration = 24 * 60 * 60 * 1000;
+  } 
+  else if (role === "ADMIN") {
+    maxTrustedDevices = 1;
     duration = 12 * 60 * 60 * 1000;
   }
 
+  const now = new Date();
+
+  // Count active trusted devices only
+  const trustedCount = await Device.countDocuments({
+    user: userId,
+    isTrusted: true,
+    revoked: false,
+    trustExpiresAt: { $gt: now },
+  });
+
+  /*
+    If current device is already trusted,
+    just refresh trust duration.
+  */
+  if (device.isTrusted && device.trustExpiresAt > now) {
+    device.trustExpiresAt = new Date(
+      Date.now() + duration
+    );
+    device.lastUsedAt = now;
+
+    await device.save();
+
+    return {
+      message: "Device trust refreshed successfully",
+      trustedCount,
+      maxTrustedDevices,
+      replacedOldest: false,
+    };
+  }
+
+  /*
+    If limit reached and trying to trust a new device:
+    Automatically replace oldest trusted device
+  */
+  let replacedOldest = false;
+
+  if (trustedCount >= maxTrustedDevices) {
+    const oldestTrustedDevice = await Device.findOne({
+      user: userId,
+      isTrusted: true,
+      revoked: false,
+      trustExpiresAt: { $gt: now },
+      _id: { $ne: device._id },
+    }).sort({ lastUsedAt: 1 });
+
+    if (oldestTrustedDevice) {
+      oldestTrustedDevice.isTrusted = false;
+      oldestTrustedDevice.trustExpiresAt = null;
+
+      await oldestTrustedDevice.save();
+      replacedOldest = true;
+    }
+  }
+
+  // Trust current device
   device.isTrusted = true;
-  device.trustExpiresAt = new Date(Date.now() + duration);
+  device.trustExpiresAt = new Date(
+    Date.now() + duration
+  );
+  device.lastUsedAt = now;
 
   await device.save();
+
+  return {
+    message: replacedOldest
+      ? "Oldest trusted device replaced successfully"
+      : "Device trusted successfully",
+    trustedCount: Math.min(
+      trustedCount + (device.isTrusted ? 0 : 1),
+      maxTrustedDevices
+    ),
+    maxTrustedDevices,
+    replacedOldest,
+  };
 };
 
 export const removeTrustService = async (userId, deviceId) => {

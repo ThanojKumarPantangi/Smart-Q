@@ -92,7 +92,7 @@ export const updatePatientProfile = async (userId, updateData) => {
     { userId },
     { $set: profileUpdates },
     {
-      new: true,
+      returnDocument: "after",
       runValidators: true,
     }
   );

@@ -81,7 +81,7 @@ export const updateMedicine = async (id, data) => {
   const updated = await Medicine.findByIdAndUpdate(
     id,
     { $set: data },
-    { new: true, runValidators: true }
+    { returnDocument: "after", runValidators: true }
   );
 
   return updated;
@@ -97,7 +97,7 @@ export const deleteMedicine = async (id) => {
   const deleted = await Medicine.findByIdAndUpdate(
     id,
     { isActive: false },
-    { new: true }
+    { returnDocument: "after" }
   );
 
   return deleted;

@@ -2,7 +2,6 @@ import jwt from "jsonwebtoken";
 import User from "../models/user.model.js";
 import Session from "../models/session.model.js";
 import { validateSession } from "../services/auth/session.service.js";
-import { isInsideHospital } from "./geofencing.middleware.js";
 
 const authMiddleware = async (req, res, next) => {
   try {
@@ -56,35 +55,6 @@ const authMiddleware = async (req, res, next) => {
         message: "Unauthorized",
         code: "USER_INACTIVE",
       });
-    }
-
-    // GEOFENCING ONLY FOR ADMIN & DOCTOR
-    if (user.role === "ADMIN" || user.role === "DOCTOR") {
-      try {
-        const inside = await isInsideHospital(req);
-
-        if (!inside?.isInsideGeofence) {
-          return res.status(403).json({
-            message: "You are outside the hospital area",
-            code: "OUT_OF_GEOFENCE",
-          });
-        }
-      } catch (error) {
-        console.error("Geofencing error:", error);
-
-        // Preserve known errors
-        if (error.code === "LOCATION_REQUIRED" || error.code === "INVALID_LOCATION") {
-          return res.status(error.status).json({
-            message: error.message,
-            code: error.code,
-          });
-        }
-
-        return res.status(500).json({
-          message: "Location verification failed",
-          code: "LOCATION_CHECK_FAILED",
-        });
-      }
     }
 
     // Update session activity (non-blocking)

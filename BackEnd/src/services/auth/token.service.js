@@ -80,7 +80,7 @@ export const rotateRefreshToken = async (incomingToken) => {
         },
       },
       {
-        new: true,
+        returnDocument: "after",
       }
     );
 

@@ -6,39 +6,82 @@ export const updateDeviceRecord = async (
   cleanIp,
   userAgent,
   existingDevice,
+  sameDeviceIdRecord,
   similarDevice,
   currentCountry,
   deviceSecret,
 ) => {
-  let finalDeviceId = deviceId;
   let deviceSecretHash = deviceSecret;
 
+  /*
+    Case 1: Exact trusted device match
+    → normal update
+  */
   if (existingDevice) {
-    // Update existing device
     existingDevice.lastIp = cleanIp;
     existingDevice.lastCountry = currentCountry || null;
     existingDevice.lastUsedAt = new Date();
 
     await existingDevice.save();
-  } 
-  else if (similarDevice) {
+    return;
+  }
+
+  /*
+    Case 2: Similar device exists and is NOT trusted
+    → safe to reuse + bind new device identity
+  */
+  if (similarDevice && !similarDevice.isTrusted) {
     similarDevice.lastIp = cleanIp;
     similarDevice.lastCountry = currentCountry || null;
     similarDevice.lastUsedAt = new Date();
+
+    similarDevice.deviceId = deviceId;
+    similarDevice.deviceSecretHash = deviceSecretHash;
+
     await similarDevice.save();
+    return;
   }
-  else {
-    await Device.create({
-      user: user._id,
-      deviceId: finalDeviceId,
-      userAgent,
-      lastIp: cleanIp,
-      lastCountry: currentCountry || null,
-      lastUsedAt: new Date(),
-      revoked: false,
-      deviceSecretHash,
-      isTrusted: false,
-      trustExpiresAt: null,
-    });
+
+  /*
+    Case 3: Same deviceId exists
+    but deviceSecret is missing / invalid
+    → do NOT create duplicate
+    → force re-verification
+  */
+
+  if (sameDeviceIdRecord) {
+    sameDeviceIdRecord.lastIp = cleanIp;
+    sameDeviceIdRecord.lastCountry = currentCountry || null;
+    sameDeviceIdRecord.lastUsedAt = new Date();
+    sameDeviceIdRecord.userAgent = userAgent;
+
+    // force re-verification
+    sameDeviceIdRecord.isTrusted = false;
+    sameDeviceIdRecord.trustExpiresAt = null;
+
+    // refresh secret binding
+    sameDeviceIdRecord.deviceSecretHash = deviceSecretHash;
+    sameDeviceIdRecord.revoked = false;
+
+    await sameDeviceIdRecord.save();
+    return;
   }
+
+  /*
+    Case 4:
+    Completely new device
+    → create fresh record
+  */
+  await Device.create({
+    user: user._id,
+    deviceId,
+    userAgent,
+    lastIp: cleanIp,
+    lastCountry: currentCountry || null,
+    lastUsedAt: new Date(),
+    revoked: false,
+    deviceSecretHash,
+    isTrusted: false,
+    trustExpiresAt: null,
+  });
 };
