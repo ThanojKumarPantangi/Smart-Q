@@ -155,7 +155,7 @@ export default function LoginVerificationPending() {
 
           navigateBasedOnRole(userRes?.data?.role);
 
-          subscribeUserToPush(userRes.data?._id).catch(console.error);
+          subscribeUserToPush(userRes.data?.id).catch(console.error);
           
         }, 2000);
       }

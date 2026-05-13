@@ -347,7 +347,7 @@ const Login = () => {
       
       navigateBasedOnRole(res?.data?.role);
 
-      subscribeUserToPush(userRes.data?._id).catch(console.error);
+      subscribeUserToPush(userRes.data?.id).catch(console.error);
       
     } catch (err) {
       const message =

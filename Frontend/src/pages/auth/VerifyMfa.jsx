@@ -247,7 +247,7 @@ const VerifyMfa = () => {
           default:
             navigate("/");
         }
-        subscribeUserToPush(userRes.data?._id).catch(console.error);
+        subscribeUserToPush(userRes.data?.id).catch(console.error);
       }, 1200);
 
     } catch (err) {
