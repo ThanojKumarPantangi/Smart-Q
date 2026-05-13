@@ -108,7 +108,7 @@ export default function useLocationPermission() {
 
     const interval = setInterval(() => {
       requestLocation();
-    }, 5 * 60 * 1000);
+    }, 4.5 * 60 * 1000);
 
     return () => clearInterval(interval);
   }, [isAllowed]);
