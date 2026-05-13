@@ -22,18 +22,24 @@ export const useAnnouncementMonitor = () => {
   // Track previous waitingCount to prevent repeated triggers
   const previousWaitingCountRef = useRef(null);
 
+  // Track previous status to prevent repeated resetPlayer()
+  const previousStatusRef = useRef(null);
+
   // Store original volume before lowering
   const originalVolumeRef = useRef(currentVolume);
 
   useEffect(() => {
     const currentWaitingCount = token?.waitingCount;
-
     const previousWaitingCount = previousWaitingCountRef.current;
+
+    const currentStatus = token?.status;
+    const previousStatus = previousStatusRef.current;
 
     /*
       CASE 1:
       waitingCount changes from > 5 → 5
       Lower music volume + play near-token announcement
+      Only if music is already playing
     */
     const shouldSoftAnnounce =
       previousWaitingCount > 5 &&
@@ -41,38 +47,43 @@ export const useAnnouncementMonitor = () => {
 
     /*
       CASE 2:
-      waitingCount changes from > 0 → 0
-      Pause music + final doctor-ready announcement
+      waitingCount becomes 0
+
+      Handles:
+      - > 0 → 0
+      - null → 0 (first patient case)
+
+      Prevents:
+      - 0 → 0 repeated announcements
     */
     const shouldHardAnnounce =
-      previousWaitingCount > 0 &&
-      currentWaitingCount === 0;
+      currentWaitingCount === 0 &&
+      previousWaitingCount !== 0;
 
     /*
       CASE 3:
       token status changes to "CALLED"
-      Fully reset player and unlock playback
-    */  
+      Reset only on transition
+    */
     const shouldResetPlayer =
-      token?.status === "CALLED";
+      previousStatus !== "CALLED" &&
+      currentStatus === "CALLED";
 
     // -------------------------------
     // SOFT ALERT → waitingCount = 5
     // -------------------------------
-    if (shouldSoftAnnounce) {
-      if (isPlaying) {
-        // Save original volume
-        originalVolumeRef.current = currentVolume;
+    if (shouldSoftAnnounce && isPlaying) {
+      // Save original volume
+      originalVolumeRef.current = currentVolume;
 
-        // Lower music temporarily
-        dispatch(setVolume(0.2));
-      }
+      // Lower music temporarily
+      dispatch(setVolume(0.2));
 
       playAnnouncement(
         "Your token is approaching. Please be ready for your consultation.",
         {
           onEnd: () => {
-            // Restore original volume after voice ends
+            // Restore original volume after announcement ends
             if (isPlaying) {
               dispatch(setVolume(originalVolumeRef.current));
             }
@@ -84,29 +95,59 @@ export const useAnnouncementMonitor = () => {
     // -------------------------------
     // HARD ALERT → waitingCount = 0
     // -------------------------------
-    if (shouldHardAnnounce) {
+    if (shouldHardAnnounce && !shouldResetPlayer) {
       dispatch(setPlaybackLocked(true));
+
       if (isPlaying) {
         dispatch(pause());
-      }
 
-      playAnnouncement(
-        `Doctor is ready for your consultation.
-        Please proceed to ${
-          token?.department || "your assigned"
-        } consultation room.
-        Music playback has been paused automatically.`
-      );
+        playAnnouncement(
+          `Your consultation is coming up next.
+            Please proceed near the ${
+            token?.department || "assigned"
+          } consultation room and be ready.
+            Music playback has been paused automatically.
+            You will be called shortly.`
+        );
+
+      } else {
+
+        playAnnouncement(
+          `Your consultation is coming up next.
+            Please proceed near the ${
+            token?.department || "assigned"
+          } consultation room and be ready.
+            You will be called shortly.`
+        );
+        
+      }
     }
 
     // -------------------------------
-    // RESET PLAYER
+    // FINAL CALL → status = CALLED
     // -------------------------------
     if (shouldResetPlayer) {
       dispatch(resetPlayer());
+
+      playAnnouncement(
+        `Your token has been called.
+          Please proceed to the ${
+          token?.department || "assigned"
+        } consultation room now.
+          The doctor is ready for your consultation.`
+      );
     }
 
-    // Update previous value
+    // Update refs AFTER logic runs
     previousWaitingCountRef.current = currentWaitingCount;
-  }, [ token?.waitingCount,token?.department,token?.status,isPlaying,currentVolume,dispatch,playAnnouncement,]);
+    previousStatusRef.current = currentStatus;
+  }, [
+    token?.waitingCount,
+    token?.department,
+    token?.status,
+    isPlaying,
+    currentVolume,
+    dispatch,
+    playAnnouncement,
+  ]);
 };
