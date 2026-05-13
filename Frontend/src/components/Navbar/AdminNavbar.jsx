@@ -5,13 +5,13 @@ import {
   Stethoscope,
   Building2,
   MonitorCheck,
-  Bell,
   LogOut,
   Menu,
   X,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import ThemeToggle from "../button/ThemeToggle";
+import HeaderStatus from "../socket/HeaderStatus";
 import HospitalIcon from "../icon/HospitalIcon";
 import { useAuth } from "../../hooks/useAuth";
 
@@ -103,10 +103,7 @@ const AdminNavbar = () => {
           <div className="flex items-center gap-2 sm:gap-4">
             <ThemeToggle />
 
-            <button className="relative p-2 rounded-full text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors" aria-label="Notifications">
-              <Bell className="w-5 h-5" />
-              <span className="absolute top-2 right-2.5 w-2 h-2 bg-rose-500 rounded-full border-2 border-white dark:border-gray-950" />
-            </button>
+            <HeaderStatus />
 
             <div className="hidden sm:flex items-center gap-3 pl-4 border-l border-gray-200 dark:border-gray-800">
               <div className="text-right hidden md:block">

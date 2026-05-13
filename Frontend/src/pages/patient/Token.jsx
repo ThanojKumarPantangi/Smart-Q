@@ -25,7 +25,7 @@ import {
 } from "../../api/token.api";
 
 const Token = () => {
-  const { socketRef, isConnected } = useSocket();
+  const { socketRef } = useSocket();
   const [allTokens, setAllTokens] = useState([]);
   const [historyFilter, setHistoryFilter] = useState("COMPLETED"); 
 
@@ -330,13 +330,6 @@ const Token = () => {
                 </h1>
                 <p className="text-sm text-gray-500">
                 Manage your appointments & queue
-                </p>
-              </div>
-
-              <div className="flex items-center gap-2">
-                <span className={`h-2 w-2 rounded-full ${isConnected ? "bg-green-500" : "bg-red-500"}`} />
-                <p className="text-[10px] font-bold uppercase text-gray-400">
-                  {isConnected ? "Live Connected" : "Disconnected"}
                 </p>
               </div>
             </header>

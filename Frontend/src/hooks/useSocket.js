@@ -11,7 +11,9 @@ export const useSocket = () => {
   return {
     socketRef: context.socketRef,
     isConnected: context.isConnected,
-    connectSocket: context.connectSocket,       
+    isReconnecting: context.isReconnecting,
+    lastDisconnectedAt: context.lastDisconnectedAt,
+    connectSocket: context.connectSocket,
     disconnectSocket: context.disconnectSocket,
   };
 };

@@ -3,15 +3,10 @@ import { io } from "socket.io-client";
 import { SocketContext } from "./SocketContext";
 
 export const SocketProvider = ({ children }) => {
-  /* ================================
-     CREATE SOCKET IMMEDIATELY
-  ================================= */
-
   const socketRef = useRef(
     io(import.meta.env.VITE_API_URL, {
       withCredentials: true,
       autoConnect: false,
-      transports: ["websocket"],
       reconnection: true,
       reconnectionAttempts: Infinity,
       reconnectionDelay: 2000,
@@ -19,26 +14,29 @@ export const SocketProvider = ({ children }) => {
   );
 
   const [isConnected, setIsConnected] = useState(false);
-
-  /* ================================
-     SOCKET EVENT HANDLERS
-  ================================= */
+  const [isReconnecting, setIsReconnecting] = useState(false);
+  const [lastDisconnectedAt, setLastDisconnectedAt] = useState(null);
 
   const handleConnect = useCallback(() => {
     setIsConnected(true);
+    setIsReconnecting(false);
   }, []);
 
-  const handleDisconnect = useCallback(() => {
+  const handleDisconnect = useCallback((reason) => {
     setIsConnected(false);
+
+    // avoid popup for manual logout disconnect
+    if (reason !== "io client disconnect") {
+      setIsReconnecting(true);
+      setLastDisconnectedAt(Date.now());
+    }
   }, []);
 
   const handleConnectError = useCallback((err) => {
     console.warn("Socket connect_error:", err?.message || err);
+    setIsConnected(false);
+    setIsReconnecting(true);
   }, []);
-
-  /* ================================
-     ATTACH EVENTS
-  ================================= */
 
   useEffect(() => {
     const socket = socketRef.current;
@@ -56,12 +54,9 @@ export const SocketProvider = ({ children }) => {
 
       socket.disconnect();
       setIsConnected(false);
+      setIsReconnecting(false);
     };
   }, [handleConnect, handleDisconnect, handleConnectError]);
-
-  /* ================================
-     CONNECT FUNCTION
-  ================================= */
 
   const connectSocket = useCallback(() => {
     const socket = socketRef.current;
@@ -73,10 +68,6 @@ export const SocketProvider = ({ children }) => {
     }
   }, []);
 
-  /* ================================
-     DISCONNECT FUNCTION
-  ================================= */
-
   const disconnectSocket = useCallback(() => {
     const socket = socketRef.current;
 
@@ -87,17 +78,16 @@ export const SocketProvider = ({ children }) => {
     }
 
     setIsConnected(false);
+    setIsReconnecting(false);
   }, []);
-
-  /* ================================
-     CONTEXT PROVIDER
-  ================================= */
 
   return (
     <SocketContext.Provider
       value={{
         socketRef,
         isConnected,
+        isReconnecting,
+        lastDisconnectedAt,
         connectSocket,
         disconnectSocket,
       }}
