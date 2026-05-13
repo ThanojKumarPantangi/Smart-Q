@@ -15,6 +15,7 @@ import { verifyLoginActionApi,getLoginVerificationDetailsApi } from "../../api/a
 export default function LoginVerification() {
   const navigate = useNavigate();
   const [pageState, setPageState] = useState('verifying');
+  const [resetCooldown, setResetCooldown] = useState(0);
 
   const [loginDetails, setLoginDetails] = useState({
     userAgent: "",
@@ -168,6 +169,15 @@ export default function LoginVerification() {
       });
 
       if (response?.data?.success) {
+        const expiryTime = Date.now() + 5 * 60 * 1000;
+
+        localStorage.setItem(
+          "passwordResetExpiry",
+          expiryTime.toString()
+        );
+
+        setResetCooldown(300);
+
         showToast({
           type: "success",
           message:
@@ -191,6 +201,32 @@ export default function LoginVerification() {
       });
     }
   };
+
+  // Timer CountDown
+  useEffect(() => {
+    const savedExpiry = localStorage.getItem("passwordResetExpiry");
+
+    if (!savedExpiry) return;
+
+    const updateTimer = () => {
+      const remaining = Math.max(
+        0,
+        Math.floor((Number(savedExpiry) - Date.now()) / 1000)
+      );
+
+      setResetCooldown(remaining);
+
+      if (remaining <= 0) {
+        localStorage.removeItem("passwordResetExpiry");
+      }
+    };
+
+    updateTimer();
+
+    const interval = setInterval(updateTimer, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   const device = getDevice(loginDetails?.userAgent);
 
@@ -351,9 +387,16 @@ export default function LoginVerification() {
                 <p className="text-slate-600 dark:text-slate-400 mb-8">
                   We have blocked this login attempt. Since your password may be compromised, we strongly advise you to reset it immediately.
                 </p>
-                <button onClick={handleResetPassword} className="w-full flex items-center justify-center gap-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl px-4 py-3.5 font-medium hover:bg-slate-800 dark:hover:bg-slate-100 transition-all">
+                <button 
+                  onClick={handleResetPassword} 
+                  disabled={resetCooldown > 0}
+                  className="w-full flex items-center justify-center gap-2 bg-slate-900 dark:bg-white text-white dark:text-slate-900 rounded-xl px-4 py-3.5 font-medium hover:bg-slate-800 dark:hover:bg-slate-100 transition-all">
                   <KeyRound className="w-5 h-5" />
-                  Reset Password Now
+                  {resetCooldown > 0
+                    ? `Resend in ${Math.floor(resetCooldown / 60)}:${String(
+                        resetCooldown % 60
+                      ).padStart(2, "0")}`
+                    : "Reset Password Now"}
                 </button>
               </div>
             )}

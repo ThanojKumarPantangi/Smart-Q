@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useState,useEffect  } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Mail, ArrowRight, Sparkles, ShieldCheck, Loader2 } from "lucide-react";
 import api from "../../api/axios";
@@ -8,10 +8,15 @@ const ForgotPassword = () => {
   // ------------------ STATE ------------------
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
+  const [resetCooldown, setResetCooldown] = useState(0);
 
   // ------------------ API LOGIC ------------------
   const handleForgot = async (e) => {
     e.preventDefault();
+
+    if (resetCooldown > 0) {
+      return;
+    }
 
     if (!email.trim()) {
       return showToast({ type: "error", message: "Email is required" });
@@ -28,6 +33,14 @@ const ForgotPassword = () => {
         type: "success",
         message: res?.data?.message || "Reset link sent successfully",
       });
+      const expiryTime = Date.now() + 5 * 60 * 1000;
+
+      localStorage.setItem(
+        "forgotPasswordExpiry",
+        expiryTime.toString()
+      );
+
+      setResetCooldown(300);
 
       setEmail("");
     } catch (err) {
@@ -39,6 +52,31 @@ const ForgotPassword = () => {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    const savedExpiry = localStorage.getItem("forgotPasswordExpiry");
+
+    if (!savedExpiry) return;
+
+    const updateTimer = () => {
+      const remaining = Math.max(
+        0,
+        Math.floor((Number(savedExpiry) - Date.now()) / 1000)
+      );
+
+      setResetCooldown(remaining);
+
+      if (remaining <= 0) {
+        localStorage.removeItem("forgotPasswordExpiry");
+      }
+    };
+
+    updateTimer();
+
+    const interval = setInterval(updateTimer, 1000);
+
+    return () => clearInterval(interval);
+  }, []);
 
   // ------------------ ANIMATION VARIANTS ------------------
   const pageVariants = {
@@ -318,10 +356,20 @@ const ForgotPassword = () => {
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -6 }}
                   transition={{ duration: 0.2 }}
+                  disabled={loading || resetCooldown > 0}
                   className="flex items-center gap-2 relative"
                 >
-                  Send Reset Link
-                  <ArrowRight size={18} />
+                  {resetCooldown > 0 ? (
+                    <>
+                      Resend in {Math.floor(resetCooldown / 60)}:
+                      {String(resetCooldown % 60).padStart(2, "0")}
+                    </>
+                  ) : (
+                    <>
+                      Send Reset Link
+                      <ArrowRight size={18} />
+                    </>
+                  )}
                 </motion.span>
               ) : (
                 <motion.span
