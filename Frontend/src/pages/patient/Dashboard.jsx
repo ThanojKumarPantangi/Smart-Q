@@ -18,7 +18,7 @@ import Bulletins from "../../components/Bulletins/Bulletins";
 import TokenHeroCard from "../../components/queue/TokenHeroCard.jsx";
 import CreateTokenModal from '../../components/tokenmodal/CreateTokenModal.jsx';
 import CancelTokenModal from '../../components/tokenmodal/CancelTokenModal.jsx';
-import VideoCallCore from "@/components/webrtc/VideoCallCore";
+// import VideoCallCore from "@/components/webrtc/VideoCallCore";
 import { getConsulationApi } from "@/api/consulation.api.js";
 import {useAppSelector,useAppDispatch} from "@/app/hooks";
 import { setToken } from "@/features/queue/queueSlice";
@@ -563,7 +563,7 @@ function PatientDashboard() {
             handleCancelToken={handleCancelToken}
           />
 
-          {isCalled && (
+          {/* {isCalled && (
             <div className="flex flex-col items-center gap-6">
               {( open && isCalled) && (
                 <VideoCallCore
@@ -575,7 +575,7 @@ function PatientDashboard() {
                 />
               )}
             </div>
-          )}
+          )} */}
           
           {/* FOOTER ACTIONS */}
           <footer className="flex flex-col sm:flex-row gap-4 overflow-x-hidden">

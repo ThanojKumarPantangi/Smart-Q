@@ -35,7 +35,7 @@ import { getDoctorPatientVisitsApi, createVisitApi } from "../../api/visit.api";
 import AsyncMotionButton from "../../components/buttonmotion/AsyncMotionButton";
 import PatientProfile from "../../components/patientProfile(Doc,Adm)/patientProfileModal";
 
-import VideoCallCore from "@/components/webrtc/VideoCallCore";
+// import VideoCallCore from "@/components/webrtc/VideoCallCore";
 import {startConsulationApi,endConsulationApi} from "@/api/consulation.api.js"
 
 
@@ -649,7 +649,7 @@ const DoctorQueue = () => {
                 </div>
               </motion.section>
 
-              <div className="flex flex-col items-center">
+              {/* <div className="flex flex-col items-center">
                 {videoOpen && (
                   <VideoCallCore
                     roomId={roomId}
@@ -658,7 +658,7 @@ const DoctorQueue = () => {
                     onClose={() => setVideoOpen(false)}
                   />
                 )}
-              </div>
+              </div> */}
 
               {/* ===== NEXT TOKEN + STATS ===== */}
               <motion.section variants={itemVars} className="grid grid-cols-1 md:grid-cols-3 gap-4">

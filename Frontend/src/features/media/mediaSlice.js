@@ -1,211 +1,211 @@
-import { createSlice } from "@reduxjs/toolkit";
+// import { createSlice } from "@reduxjs/toolkit";
 
-const initialState = {
-  /* =========================================
-     LOCAL MEDIA STATE
-  ========================================= */
+// const initialState = {
+//   /* =========================================
+//      LOCAL MEDIA STATE
+//   ========================================= */
 
-  micEnabled: true,
-  cameraEnabled: true,
+//   micEnabled: true,
+//   cameraEnabled: true,
 
-  localStreamReady: false,
-  remoteStreamReady: false,
+//   localStreamReady: false,
+//   remoteStreamReady: false,
 
-  /* =========================================
-     CONNECTION STATE
-  ========================================= */
+//   /* =========================================
+//      CONNECTION STATE
+//   ========================================= */
 
-  connectionState: "DISCONNECTED",
-  /*
-    DISCONNECTED
-    CONNECTING
-    CONNECTED
-    RECONNECTING
-    FAILED
-  */
+//   connectionState: "DISCONNECTED",
+//   /*
+//     DISCONNECTED
+//     CONNECTING
+//     CONNECTED
+//     RECONNECTING
+//     FAILED
+//   */
 
-  signalStrength: "Disconnected",
-  /*
-    Excellent
-    Good
-    Weak
-    Poor
-    Disconnected
-  */
+//   signalStrength: "Disconnected",
+//   /*
+//     Excellent
+//     Good
+//     Weak
+//     Poor
+//     Disconnected
+//   */
 
-  /* =========================================
-     CALL TIMER
-  ========================================= */
+//   /* =========================================
+//      CALL TIMER
+//   ========================================= */
 
-  callStarted: false,
-  callDuration: 0,
+//   callStarted: false,
+//   callDuration: 0,
 
-  /* =========================================
-     DEVICE / PERMISSION
-  ========================================= */
+//   /* =========================================
+//      DEVICE / PERMISSION
+//   ========================================= */
 
-  mediaPermissionGranted: false,
-  selectedCameraId: null,
-  selectedMicId: null,
+//   mediaPermissionGranted: false,
+//   selectedCameraId: null,
+//   selectedMicId: null,
 
-  /* =========================================
-     ERROR
-  ========================================= */
+//   /* =========================================
+//      ERROR
+//   ========================================= */
 
-  mediaError: null,
-};
+//   mediaError: null,
+// };
 
-const mediaSlice = createSlice({
-  name: "media",
-  initialState,
+// const mediaSlice = createSlice({
+//   name: "media",
+//   initialState,
 
-  reducers: {
-    /* =========================================
-       LOCAL DEVICE STATE
-    ========================================= */
+//   reducers: {
+//     /* =========================================
+//        LOCAL DEVICE STATE
+//     ========================================= */
 
-    setMicEnabled: (state, action) => {
-      state.micEnabled = action.payload;
-    },
+//     setMicEnabled: (state, action) => {
+//       state.micEnabled = action.payload;
+//     },
 
-    setCameraEnabled: (state, action) => {
-      state.cameraEnabled = action.payload;
-    },
+//     setCameraEnabled: (state, action) => {
+//       state.cameraEnabled = action.payload;
+//     },
 
-    setMediaPermissionGranted: (
-      state,
-      action
-    ) => {
-      state.mediaPermissionGranted =
-        action.payload;
-    },
+//     setMediaPermissionGranted: (
+//       state,
+//       action
+//     ) => {
+//       state.mediaPermissionGranted =
+//         action.payload;
+//     },
 
-    /* =========================================
-       STREAM STATUS
-    ========================================= */
+//     /* =========================================
+//        STREAM STATUS
+//     ========================================= */
 
-    setLocalStreamReady: (
-      state,
-      action
-    ) => {
-      state.localStreamReady =
-        action.payload;
-    },
+//     setLocalStreamReady: (
+//       state,
+//       action
+//     ) => {
+//       state.localStreamReady =
+//         action.payload;
+//     },
 
-    setRemoteStreamReady: (
-      state,
-      action
-    ) => {
-      state.remoteStreamReady =
-        action.payload;
-    },
+//     setRemoteStreamReady: (
+//       state,
+//       action
+//     ) => {
+//       state.remoteStreamReady =
+//         action.payload;
+//     },
 
-    /* =========================================
-       PEER CONNECTION STATE
-    ========================================= */
+//     /* =========================================
+//        PEER CONNECTION STATE
+//     ========================================= */
 
-    setConnectionState: (
-      state,
-      action
-    ) => {
-      state.connectionState =
-        action.payload;
-    },
+//     setConnectionState: (
+//       state,
+//       action
+//     ) => {
+//       state.connectionState =
+//         action.payload;
+//     },
 
-    setSignalStrength: (
-      state,
-      action
-    ) => {
-      state.signalStrength =
-        action.payload;
-    },
+//     setSignalStrength: (
+//       state,
+//       action
+//     ) => {
+//       state.signalStrength =
+//         action.payload;
+//     },
 
-    /* =========================================
-       CALL TIMER
-    ========================================= */
+//     /* =========================================
+//        CALL TIMER
+//     ========================================= */
 
-    startCallTimer: (state) => {
-      state.callStarted = true;
-    },
+//     startCallTimer: (state) => {
+//       state.callStarted = true;
+//     },
 
-    stopCallTimer: (state) => {
-      state.callStarted = false;
-      state.callDuration = 0;
-    },
+//     stopCallTimer: (state) => {
+//       state.callStarted = false;
+//       state.callDuration = 0;
+//     },
 
-    incrementCallDuration: (state) => {
-      if (state.callStarted) {
-        state.callDuration += 1;
-      }
-    },
+//     incrementCallDuration: (state) => {
+//       if (state.callStarted) {
+//         state.callDuration += 1;
+//       }
+//     },
 
-    /* =========================================
-       DEVICE SELECTION
-    ========================================= */
+//     /* =========================================
+//        DEVICE SELECTION
+//     ========================================= */
 
-    setSelectedCameraId: (
-      state,
-      action
-    ) => {
-      state.selectedCameraId =
-        action.payload;
-    },
+//     setSelectedCameraId: (
+//       state,
+//       action
+//     ) => {
+//       state.selectedCameraId =
+//         action.payload;
+//     },
 
-    setSelectedMicId: (
-      state,
-      action
-    ) => {
-      state.selectedMicId =
-        action.payload;
-    },
+//     setSelectedMicId: (
+//       state,
+//       action
+//     ) => {
+//       state.selectedMicId =
+//         action.payload;
+//     },
 
-    /* =========================================
-       ERROR
-    ========================================= */
+//     /* =========================================
+//        ERROR
+//     ========================================= */
 
-    setMediaError: (
-      state,
-      action
-    ) => {
-      state.mediaError =
-        action.payload;
-    },
+//     setMediaError: (
+//       state,
+//       action
+//     ) => {
+//       state.mediaError =
+//         action.payload;
+//     },
 
-    clearMediaError: (state) => {
-      state.mediaError = null;
-    },
+//     clearMediaError: (state) => {
+//       state.mediaError = null;
+//     },
 
-    /* =========================================
-       RESET
-    ========================================= */
+//     /* =========================================
+//        RESET
+//     ========================================= */
 
-    resetMediaState: () => initialState,
-  },
-});
+//     resetMediaState: () => initialState,
+//   },
+// });
 
-export const {
-  setMicEnabled,
-  setCameraEnabled,
+// export const {
+//   setMicEnabled,
+//   setCameraEnabled,
 
-  setMediaPermissionGranted,
+//   setMediaPermissionGranted,
 
-  setLocalStreamReady,
-  setRemoteStreamReady,
+//   setLocalStreamReady,
+//   setRemoteStreamReady,
 
-  setConnectionState,
-  setSignalStrength,
+//   setConnectionState,
+//   setSignalStrength,
 
-  startCallTimer,
-  stopCallTimer,
-  incrementCallDuration,
+//   startCallTimer,
+//   stopCallTimer,
+//   incrementCallDuration,
 
-  setSelectedCameraId,
-  setSelectedMicId,
+//   setSelectedCameraId,
+//   setSelectedMicId,
 
-  setMediaError,
-  clearMediaError,
+//   setMediaError,
+//   clearMediaError,
 
-  resetMediaState,
-} = mediaSlice.actions;
+//   resetMediaState,
+// } = mediaSlice.actions;
 
-export default mediaSlice.reducer;
+// export default mediaSlice.reducer;
