@@ -527,20 +527,25 @@ const AdminCreateTokenModal = ({
                   {/* REMOTE */}
                   <button
                     type="button"
+                    disabled
                     onClick={() => {
                       setConsultationType("REMOTE");
                       scrollToRef(dateSectionRef);
                     }}
                     className={`
-                      relative py-4 px-4 rounded-xl border-2 transition-all duration-200 flex items-center justify-center gap-2 group
+                      relative py-4 px-4 rounded-xl border-2 transition-all duration-200 
+                      flex items-center justify-center gap-2
+                      cursor-not-allowed opacity-50 pointer-events-none
+
                       ${
                         consultationType === "REMOTE"
                           ? "bg-indigo-50 border-indigo-500 text-indigo-700 dark:bg-indigo-950/20 dark:text-indigo-400 shadow-md"
-                          : "bg-white dark:bg-[#131722] border-gray-100 dark:border-gray-800 text-gray-500 hover:border-indigo-300"
+                          : "bg-white dark:bg-[#131722] border-gray-100 dark:border-gray-800 text-gray-500"
                       }
                     `}
                   >
                     <Video size={16} />
+
                     <span className="text-xs font-black uppercase tracking-widest">
                       Remote Call
                     </span>

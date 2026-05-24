@@ -50,6 +50,7 @@ export const getPatientProfileForDoctor = async (patientUserId) => {
 
 export const updatePatientProfile = async (userId, updateData) => {
   const user = await User.findById(userId);
+
   if (!user) {
     throw new Error("User not found");
   }
@@ -58,44 +59,94 @@ export const updatePatientProfile = async (userId, updateData) => {
     throw new Error("Only patients can update this profile");
   }
 
-  // ---- USER fields (allow-list)
+  // ---------------- USER FIELDS ----------------
   const userUpdates = {};
-  if (updateData.name) userUpdates.name = updateData.name;
-  if (updateData.email) userUpdates.email = updateData.email;
 
-  if (Object.keys(userUpdates).length > 0) {
-    await User.findByIdAndUpdate(userId, userUpdates);
+  if (updateData.name) {
+    userUpdates.name = updateData.name.trim();
   }
 
-  // ---- PATIENT PROFILE allow-list
+  if (updateData.email) {
+    userUpdates.email = updateData.email.trim();
+  }
+
+  if (Object.keys(userUpdates).length > 0) {
+    await User.findByIdAndUpdate(userId, userUpdates, {
+      returnDocument: "after",
+      runValidators: true,
+    });
+  }
+
+  // ---------------- PATIENT PROFILE FIELDS ----------------
   const profileUpdates = {};
-  if (updateData.dateOfBirth) profileUpdates.dateOfBirth = updateData.dateOfBirth;
-  if (updateData.gender) profileUpdates.gender = updateData.gender;
-  if (updateData.bloodGroup) profileUpdates.bloodGroup = updateData.bloodGroup;
-  if (updateData.emergencyContact) profileUpdates.emergencyContact = updateData.emergencyContact;
-  if (updateData.address) profileUpdates.address = updateData.address;
 
-  //  check if profile already exists
-  const existingProfile = await PatientProfile.findOne({ userId });
+  if (updateData.dateOfBirth) {
+    profileUpdates.dateOfBirth =
+      updateData.dateOfBirth.split("T")[0];
+  }
 
-  //  FIRST TIME — create ONLY when user saves modal
+  if (updateData.gender) {
+    profileUpdates.gender = updateData.gender;
+  }
+
+  if (updateData.bloodGroup) {
+    profileUpdates.bloodGroup = updateData.bloodGroup;
+  }
+
+  // ---------------- EMERGENCY CONTACT VALIDATION ----------------
+  if (updateData.emergencyContact) {
+    const emergencyContact = {
+      ...updateData.emergencyContact,
+    };
+
+    // validate phone
+    if (emergencyContact.phone) {
+      const cleanedPhone =
+        emergencyContact.phone.replace(/\D/g, "");
+
+      if (!/^\d{10}$/.test(cleanedPhone)) {
+        throw new Error(
+          "Emergency contact phone must be exactly 10 digits"
+        );
+      }
+
+      emergencyContact.phone = cleanedPhone;
+    }
+
+    profileUpdates.emergencyContact = emergencyContact;
+  }
+
+  if (updateData.address) {
+    profileUpdates.address = updateData.address.trim();
+  }
+
+  // ---------------- CHECK EXISTING PROFILE ----------------
+  const existingProfile = await PatientProfile.findOne({
+    userId,
+  });
+
+  // ---------------- CREATE PROFILE ----------------
   if (!existingProfile) {
     const profile = await PatientProfile.create({
       userId,
       ...profileUpdates,
     });
+
     return profile;
   }
 
-  //  UPDATE existing profile
-  const updatedProfile = await PatientProfile.findOneAndUpdate(
-    { userId },
-    { $set: profileUpdates },
-    {
-      returnDocument: "after",
-      runValidators: true,
-    }
-  );
+  // ---------------- UPDATE PROFILE ----------------
+  const updatedProfile =
+    await PatientProfile.findOneAndUpdate(
+      { userId },
+      {
+        $set: profileUpdates,
+      },
+      {
+        returnDocument: "after",
+        runValidators: true,
+      }
+    );
 
   return updatedProfile;
 };

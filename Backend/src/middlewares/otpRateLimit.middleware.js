@@ -8,8 +8,13 @@ import { Ratelimit } from "@upstash/ratelimit";
 
 const otpLimiter = new Ratelimit({
   redis,
-  limiter: Ratelimit.slidingWindow(3, "10 m"),
-  analytics: true,
+
+  // lighter and enough for OTP protection
+  limiter: Ratelimit.fixedWindow(3, "10 m"),
+
+  // avoid extra redis analytics keys
+  analytics: false,
+
   prefix: "otp-limit",
 });
 
@@ -23,10 +28,12 @@ export const otpRateLimit = async (req, res, next) => {
       });
     }
 
-    const identifier = `otp:${email.toLowerCase().trim()}`;
+    // normalize email
+    const normalizedEmail = email.toLowerCase().trim();
 
-    const { success, limit, remaining, reset } =
-      await otpLimiter.limit(identifier);
+    const identifier = `otp:${normalizedEmail}`;
+
+    const { success } = await otpLimiter.limit(identifier);
 
     if (!success) {
       return res.status(429).json({
@@ -38,6 +45,7 @@ export const otpRateLimit = async (req, res, next) => {
   } catch (error) {
     console.error("OTP rate limiter error:", error);
 
-    next(); // fail open
+    // fail open
+    next();
   }
 };

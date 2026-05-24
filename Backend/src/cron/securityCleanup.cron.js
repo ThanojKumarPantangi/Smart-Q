@@ -151,7 +151,6 @@ export const startSecurityCleanupCron = () => {
         });
 
         metrics.devicesDeleted = deviceDeleteResult.deletedCount;
-
        
         metrics.durationMs = Date.now() - startTime;
 

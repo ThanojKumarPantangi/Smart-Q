@@ -1,6 +1,6 @@
 import { getPatientProfileByUserId,getPatientProfileForDoctor,updatePatientProfile} from "../../services/users/patientProfile.service.js";
 import QRCode from "qrcode";
-import { generatePatientQrToken } from "../../utils/patientQr.util.js";
+import { generatePatientQrSession } from "../../utils/patientQr.util.js";
 
 export const getMyPatientProfileController = async (req, res) => {
   try {
@@ -67,21 +67,25 @@ export const updateMyPatientProfileController = async (req, res) => {
   }
 };
 
-export const getPatientQrController = async (req, res) => {
+export const getPatientQrController = async (req,res) => {
   try {
-    const token = generatePatientQrToken(req.user._id);
+    const qrSessionId =
+      await generatePatientQrSession(req.user._id.toString());
 
-    // QR content (token only)
-    const qrText = `PATIENT_QR:${token}`;
+    // only random session id
+    const qrText = `PATIENT_QR:${qrSessionId}`;
 
-    // Generate QR image as base64
     const qrImage = await QRCode.toDataURL(qrText);
 
     res.json({
-      qrImage, // frontend shows this in <img src="..." />
+      qrImage,
       expiresIn: "5 minutes",
     });
   } catch (error) {
-    res.status(500).json({ message: "Failed to generate QR" });
+    console.error(error);
+
+    res.status(500).json({
+      message: "Failed to generate QR",
+    });
   }
 };

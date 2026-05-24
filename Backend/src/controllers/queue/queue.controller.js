@@ -45,6 +45,12 @@ export const createTokenController = async (req, res) => {
       return res.status(403).json({ message: "Patient phone number not verified" });
     }
 
+    if (consultationType === "REMOTE") {
+      return res.status(403).json({
+        message: "Remote consultation feature is coming soon.",
+      });
+    }
+
     const token = await createToken({
       patientId: finalPatientId,
       departmentId,
@@ -61,11 +67,11 @@ export const createTokenController = async (req, res) => {
     });
 
     triggerPushNotification({
-    userId: finalPatientId,
-    title: "Token Created Successfully",
-    body: "Your consultation token has been created successfully. Please wait for the doctor to call your turn.",
-    url: "/patient/tokens",
-  }).catch(() => {});
+      userId: finalPatientId,
+      title: "Token Created Successfully",
+      body: "Your consultation token has been created successfully. Please wait for the doctor to call your turn.",
+      url: "/patient/tokens",
+    }).catch(() => {});
 
     //  Email after response 
     try {

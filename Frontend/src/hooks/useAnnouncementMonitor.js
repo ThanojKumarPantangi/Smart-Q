@@ -119,7 +119,7 @@ export const useAnnouncementMonitor = () => {
           } consultation room and be ready.
             You will be called shortly.`
         );
-        
+
       }
     }
 
@@ -141,13 +141,5 @@ export const useAnnouncementMonitor = () => {
     // Update refs AFTER logic runs
     previousWaitingCountRef.current = currentWaitingCount;
     previousStatusRef.current = currentStatus;
-  }, [
-    token?.waitingCount,
-    token?.department,
-    token?.status,
-    isPlaying,
-    currentVolume,
-    dispatch,
-    playAnnouncement,
-  ]);
+  }, [ token?.waitingCount,token?.department,token?.status,isPlaying,currentVolume,dispatch,playAnnouncement ]);
 };

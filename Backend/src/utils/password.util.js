@@ -1,4 +1,4 @@
-// utils/password.util.js
+
 export const validatePassword = (password) => {
   if (typeof password !== "string") {
     return { ok: false, reason: "Password must be a string" };

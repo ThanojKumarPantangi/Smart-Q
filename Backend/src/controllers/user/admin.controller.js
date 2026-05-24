@@ -2,7 +2,7 @@ import Department from "../../models/department.model.js";
 import User from "../../models/user.model.js";
 import Token from "../../models/token.model.js";
 import { createAdminService } from "../../services/users/admin.service.js";
-import { verifyPatientQrToken } from "../../utils/patientQr.util.js";
+import { verifyPatientQrSession } from "../../utils/patientQr.util.js";
 import {getStartOfISTDay} from "../../utils/formatISTTime.util.js"
 
 
@@ -590,33 +590,43 @@ export const getAdminDashboardSummary = async (req, res) => {
   }
 };
 
-export const verifyPatientQrController = async (req, res) => {
+export const verifyPatientQrController = async (req,res) => {
   try {
-    if (req.user.role !== "ADMIN") {
-      return res.status(403).json({ message: "Access denied" });
-    }
 
     const { qrText } = req.body;
+
     if (!qrText) {
-      return res.status(400).json({ message: "QR text required" });
+      return res.status(400).json({
+        message: "QR text required",
+      });
     }
 
-    // expected format: PATIENT_QR:<token>
-    const parts = qrText.split("PATIENT_QR:");
-    if (parts.length !== 2) {
-      return res.status(400).json({ message: "Invalid QR format" });
+    // strict validation
+    if (!qrText.startsWith("PATIENT_QR:")) {
+      return res.status(400).json({
+        message: "Invalid QR format",
+      });
     }
 
-    const token = parts[1].trim();
+    const qrSessionId = qrText
+      .replace("PATIENT_QR:", "")
+      .trim();
 
-    const decoded = verifyPatientQrToken(token);
+    const { patientId } =
+      await verifyPatientQrSession(qrSessionId);
 
-    const patient = await User.findById(decoded.patientId).select(
-      "_id name phone role isActive"
-    );
+    const patient = await User.findById(
+      patientId
+    ).select("_id name phone role isActive");
 
-    if (!patient || patient.role !== "PATIENT" || !patient.isActive) {
-      return res.status(404).json({ message: "Patient not found" });
+    if (
+      !patient ||
+      patient.role !== "PATIENT" ||
+      !patient.isActive
+    ) {
+      return res.status(404).json({
+        message: "Patient not found",
+      });
     }
 
     res.json({
@@ -625,7 +635,12 @@ export const verifyPatientQrController = async (req, res) => {
       phone: patient.phone,
     });
   } catch (error) {
-    res.status(400).json({ message: error.message || "QR verification failed" });
+    console.error(error);
+
+    res.status(400).json({
+      message:
+        error.message || "QR verification failed",
+    });
   }
 };
 

@@ -8,6 +8,8 @@ import { calculateWaitingTime } from "../../utils/waitingTime.util.js";
 import { getStartOfISTDay } from "../../utils/formatISTTime.util.js";
 import DoctorProfile from "../../models/doctorProfile.model.js";
 
+import { createConsultationSession } from "../consulation/consultation.service.js";
+
 import redis from "../../config/redisClient.js";
 import { getQueueKey, getScore } from "../../redis/queue.redis.js";
 
@@ -185,7 +187,10 @@ export const getNextToken = async (departmentId, doctorId) => {
     throw new Error("Doctor not assigned to this department");
   }
 
-  // One active patient per doctor
+  /* =========================================
+     ONE ACTIVE PATIENT PER DOCTOR
+  ========================================= */
+
   const activeToken = await Token.findOne({
     assignedDoctor: doctorId,
     status: "CALLED",
@@ -196,6 +201,7 @@ export const getNextToken = async (departmentId, doctorId) => {
   }
 
   const department = await Department.findById(departmentId);
+
   if (!department || !department.isOpen) {
     throw new Error("Department is closed");
   }
@@ -205,7 +211,10 @@ export const getNextToken = async (departmentId, doctorId) => {
   let tokenId = null;
   let redisMiss = false;
 
-  // Pop from Redis (CORRECT ORDER)
+  /* =========================================
+     POP NEXT TOKEN FROM REDIS
+  ========================================= */
+
   try {
     const result = await redis.zpopmin(queueKey);
 
@@ -214,92 +223,190 @@ export const getNextToken = async (departmentId, doctorId) => {
     } else {
       redisMiss = true;
     }
-  } catch (err) {
-    console.log("Redis pop failed:", err.message);
+  } catch (error) {
+    console.log(
+      "Redis pop failed:",
+      error.message
+    );
+
     redisMiss = true;
   }
 
-  //  Mongo fallback
+  /* =========================================
+     MONGO FALLBACK
+  ========================================= */
+
   if (!tokenId) {
     const fallback = await Token.findOne({
       department: departmentId,
       appointmentDate: today,
       status: "WAITING",
     })
-      .sort({ priorityRank: 1, tokenNumber: 1 }) 
+      .sort({
+        priorityRank: 1,
+        tokenNumber: 1,
+      })
       .select("_id");
 
     if (!fallback) {
-      throw new Error("No waiting tokens available");
+      throw new Error(
+        "No waiting tokens available"
+      );
     }
 
     tokenId = fallback._id;
   }
 
-  //Update token
-  const nextToken = await Token.findByIdAndUpdate(
-    tokenId,
-    {
-      status: "CALLED",
-      assignedDoctor: doctorId,
-      calledAt: new Date(),
-    },
-    { returnDocument: "after" }
-  ).populate("patient", "name");
+  /* =========================================
+     UPDATE TOKEN → CALLED
+  ========================================= */
+
+  const nextToken =
+    await Token.findByIdAndUpdate(
+      tokenId,
+      {
+        status: "CALLED",
+        assignedDoctor: doctorId,
+        calledAt: new Date(),
+      },
+      {
+        returnDocument: "after",
+      }
+    ).populate("patient", "name");
 
   if (!nextToken) {
-    throw new Error("Token not found after selection");
+    throw new Error(
+      "Token not found after selection"
+    );
   }
 
-  // Rebuild queue if Redis failed
-  if (redisMiss) {
+  /* =========================================
+     AUTO CREATE CONSULTATION SESSION
+     ONLY FOR REMOTE CONSULTATION
+  ========================================= */
+
+  let consultationSession = null;
+
+  if (
+    nextToken.consultationType ===
+    "REMOTE"
+  ) {
     try {
-      const waitingTokens = await Token.find({
-        department: departmentId,
-        appointmentDate: today,
-        status: "WAITING",
-      }).select("_id priorityRank tokenNumber");
-
-      const pipeline = redis.pipeline();
-
-      waitingTokens.forEach((t) => {
-        const score = t.priorityRank * 100000 + t.tokenNumber;
-
-        pipeline.zadd(queueKey, {
-          score,
-          member: t._id.toString(),
+      consultationSession =
+        await createConsultationSession({
+          tokenId: nextToken._id,
         });
-      });
 
-      // IST expiry
-      const nextDayStart = new Date(today);
-      nextDayStart.setDate(nextDayStart.getDate() + 1);
-
-      const ttlSeconds = Math.max(
-        1,
-        Math.floor((nextDayStart - new Date()) / 1000)
+      console.log(
+        `Consultation session created for token ${nextToken._id}`
+      );
+    } catch (error) {
+      console.error(
+        "Consultation session creation failed:",
+        error.message
       );
 
-      pipeline.expire(queueKey, ttlSeconds);
-
-      await pipeline.exec();
-    } catch (err) {
-      console.log("Queue rebuild failed:", err.message);
+      /**
+       * Important:
+       * Queue flow should not fail because
+       * consultation creation failed.
+       *
+       * Token is already CALLED.
+       * Doctor should still continue.
+       */
     }
   }
 
-  //  Emit event
-  emitQueueEvent("TOKEN_CALLED", departmentId, {
-    tokenId: nextToken._id,
-    tokenNumber: nextToken.tokenNumber,
-    doctorId,
-    doctorName: doctor.name,
-    patientName: nextToken.patient?.name,
-  });
+  /* =========================================
+     REBUILD REDIS IF NEEDED
+  ========================================= */
 
-  await recalculateQueuePositions(departmentId);
+  if (redisMiss) {
+    try {
+      const waitingTokens =
+        await Token.find({
+          department: departmentId,
+          appointmentDate: today,
+          status: "WAITING",
+        }).select(
+          "_id priorityRank tokenNumber"
+        );
 
-  return nextToken;
+      const pipeline = redis.pipeline();
+
+      waitingTokens.forEach((token) => {
+        const score =
+          token.priorityRank * 100000 +
+          token.tokenNumber;
+
+        pipeline.zadd(queueKey, {
+          score,
+          member: token._id.toString(),
+        });
+      });
+
+      const nextDayStart = new Date(today);
+      nextDayStart.setDate(
+        nextDayStart.getDate() + 1
+      );
+
+      const ttlSeconds = Math.max(
+        1,
+        Math.floor(
+          (nextDayStart - new Date()) /
+            1000
+        )
+      );
+
+      pipeline.expire(
+        queueKey,
+        ttlSeconds
+      );
+
+      await pipeline.exec();
+    } catch (error) {
+      console.log(
+        "Queue rebuild failed:",
+        error.message
+      );
+    }
+  }
+
+  /* =========================================
+     EMIT LIVE EVENT
+  ========================================= */
+
+  emitQueueEvent(
+    "TOKEN_CALLED",
+    departmentId,
+    {
+      tokenId: nextToken._id,
+      tokenNumber:
+        nextToken.tokenNumber,
+      doctorId,
+      doctorName: doctor.name,
+      patientName:
+        nextToken.patient?.name,
+      consultationType:
+        nextToken.consultationType,
+      roomId:
+        consultationSession?.roomId ||
+        null,
+    }
+  );
+
+  await recalculateQueuePositions(
+    departmentId
+  );
+
+  /* =========================================
+     FINAL RETURN
+  ========================================= */
+
+  return {
+    token: nextToken,
+    consultationSession,
+  };
 };
 
 /* ===================== COMPLETE TOKEN ===================== */

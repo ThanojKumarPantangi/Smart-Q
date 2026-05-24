@@ -326,7 +326,7 @@ const CreateTokenModal = ({
               
               <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
                  {/* LOCAL (Active) */}
-                 <button 
+                  <button 
                     type="button" 
                     onClick={() => {
                       setConsultationType("LOCAL");
@@ -346,23 +346,34 @@ const CreateTokenModal = ({
                     )}
                   </button>
 
-                  <button 
-                    type="button" 
+                  <button
+                    type="button"
+                    disabled
                     onClick={() => {
                       setConsultationType("REMOTE");
                       scrollToRef(prioritySectionRef);
-                    }} 
+                    }}
                     className={`
-                        relative py-4 px-4 rounded-xl border-2 transition-all duration-200 flex items-center justify-center gap-2 group
-                        ${consultationType === "REMOTE"
-                            ? "bg-emerald-50 border-emerald-500 text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-400 shadow-md" 
-                            : "bg-white dark:bg-[#131722] border-gray-100 dark:border-gray-800 text-gray-500"}
+                      relative py-4 px-4 rounded-xl border-2 flex items-center justify-center gap-2
+                      transition-all duration-200
+                      cursor-not-allowed opacity-50 pointer-events-none
+
+                      ${consultationType === "REMOTE"
+                        ? "bg-emerald-50 border-emerald-500 text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-400 shadow-md"
+                        : "bg-white dark:bg-[#131722] border-gray-100 dark:border-gray-800 text-gray-500"
+                      }
                     `}
                   >
                     <Video size={16} />
-                    <span className="text-xs font-black uppercase tracking-widest">REMOTE</span>
+                    <span className="text-xs font-black uppercase tracking-widest">
+                      REMOTE
+                    </span>
+
                     {consultationType === "REMOTE" && (
-                        <motion.div layoutId="consult-dot" className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                      <motion.div
+                        layoutId="consult-dot"
+                        className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-emerald-500"
+                      />
                     )}
                   </button>
               </div>

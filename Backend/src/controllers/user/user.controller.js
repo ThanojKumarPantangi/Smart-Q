@@ -5,9 +5,9 @@ import PasswordReset from "../../models/passwordReset.model.js";
 import { revokeAllUserSessions } from "../../services/auth/session.service.js";
 import { sendEmail } from "../../utils/sendEmail.js";
 import { resetPasswordTemplate } from "../../emailTemplates/resetPasswordTemplate.js";
+import { validatePassword } from "../../utils/password.util.js";
 
-
-const BCRYPT_ROUNDS = parseInt(process.env.BCRYPT_ROUNDS || "12", 12);
+const BCRYPT_ROUNDS = parseInt(process.env.BCRYPT_ROUNDS || "12", 10);
 
 /**
  * Change Password
@@ -19,35 +19,73 @@ export const changePasswordController = async (req, res) => {
     const { oldPassword, newPassword } = req.body;
 
     if (!oldPassword || !newPassword) {
-      return res.status(400).json({ message: "All fields are required" });
+      return res.status(400).json({
+        message: "All fields are required",
+      });
     }
 
     const user = await User.findById(req.user._id).select("+password");
+
     if (!user) {
-      return res.status(404).json({ message: "User not found" });
+      return res.status(404).json({
+        message: "User not found",
+      });
     }
 
     const isMatch = await bcrypt.compare(oldPassword, user.password);
+
     if (!isMatch) {
-      return res.status(400).json({ message: "Old password is incorrect" });
+      return res.status(400).json({
+        message: "Old password is incorrect",
+      });
     }
 
-    user.password = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
+    // prevent same password reuse
+    const isSamePassword = await bcrypt.compare(
+      newPassword,
+      user.password
+    );
+
+    if (isSamePassword) {
+      return res.status(400).json({
+        message: "New password must be different from old password",
+      });
+    }
+
+    // validate password strength
+    const validpass = validatePassword(newPassword);
+
+    if (!validpass.ok) {
+      return res.status(400).json({
+        message: validpass.reason,
+      });
+    }
+
+    // hash new password
+    user.password = await bcrypt.hash(
+      newPassword,
+      BCRYPT_ROUNDS
+    );
+
     await user.save();
 
-    // LOGOUT FROM ALL DEVICES
+    // logout from all devices
     await revokeAllUserSessions(user._id);
+
+    // clear current refresh token cookie
     res.clearCookie("refreshToken", {
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",
       sameSite: "lax",
     });
 
-    res.json({
+    return res.status(200).json({
       message: "Password changed successfully. Please login again.",
     });
   } catch (error) {
-    res.status(500).json({ message: "Failed to change password" });
+    return res.status(500).json({
+      message: error.message || "Failed to change password",
+    });
   }
 };
 
@@ -218,15 +256,31 @@ export const resetPasswordController = async (req, res) => {
     const { email, token, newPassword } = req.body;
 
     if (!email || !token || !newPassword) {
-      return res.status(400).json({ message: "All fields are required" });
+      return res.status(400).json({
+        message: "All fields are required",
+      });
     }
 
     const user = await User.findOne({ email }).select("+password");
+
     if (!user) {
-      return res.status(400).json({ message: "Invalid reset token" });
+      return res.status(400).json({
+        message: "Invalid reset token",
+      });
     }
 
-    const tokenHash = crypto.createHash("sha256").update(token).digest("hex");
+    const validpass = validatePassword(newPassword);
+
+    if (!validpass.ok) {
+      return res.status(400).json({
+        message: validpass.reason,
+      });
+    }
+
+    const tokenHash = crypto
+      .createHash("sha256")
+      .update(token)
+      .digest("hex");
 
     const resetDoc = await PasswordReset.findOne({
       user: user._id,
@@ -236,25 +290,31 @@ export const resetPasswordController = async (req, res) => {
     });
 
     if (!resetDoc) {
-      return res.status(400).json({ message: "Invalid or expired reset token" });
+      return res.status(400).json({
+        message: "Invalid or expired reset token",
+      });
     }
 
-    // mark token used
-    resetDoc.used = true;
-    await resetDoc.save();
+    // update password first
+    user.password = await bcrypt.hash(newPassword, BCRYPT_ROUNDS);
 
-    // update password
-    user.password = await bcrypt.hash(newPassword,BCRYPT_ROUNDS);
     await user.save();
 
-    // revoke all sessions + refresh tokens (best security)
+    // mark token used only after successful password update
+    resetDoc.used = true;
+
+    await resetDoc.save();
+
+    // revoke all sessions + refresh tokens
     await revokeAllUserSessions(user._id);
 
-    return res.json({
+    return res.status(200).json({
       message: "Password reset successful. Please login again.",
     });
   } catch (error) {
-    return res.status(500).json({ message: "Failed to reset password" });
+    return res.status(500).json({
+      message: error.message || "Failed to reset password",
+    });
   }
 };
 

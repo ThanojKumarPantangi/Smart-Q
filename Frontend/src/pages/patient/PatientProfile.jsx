@@ -257,8 +257,6 @@ const PatientProfile = () => {
 
   return (
     <>
-      
-
       {/* Main Container - added padding bottom for floating bar */}
       <div className="min-h-screen bg-gray-50 dark:bg-gray-950 pb-40 relative">
 
@@ -506,7 +504,15 @@ const PatientProfile = () => {
                         value={profile?.emergencyContact?.phone}
                         icon={Phone}
                         isEditing={isEditing}
-                        onChange={(e) => handleProfileChange(e, "emergency")}
+                        maxLength={10}
+                        inputMode="numeric"
+                        onChange={(e) => {
+                          e.target.value = e.target.value
+                            .replace(/\D/g, "")
+                            .slice(0, 10);
+
+                          handleProfileChange(e, "emergency");
+                        }}
                       />
                     </div>
                   </div>
@@ -699,6 +705,8 @@ const EditableField = ({
   onChange,
   type = "text",
   fullWidth,
+  maxLength,
+  inputMode,
 }) => (
   <div className={`group ${fullWidth ? "col-span-full" : ""}`}>
     <label className="text-[10px] font-bold text-gray-400 dark:text-gray-500 uppercase tracking-widest ml-1 mb-1.5 block group-focus-within:text-teal-600 transition-colors">
@@ -729,6 +737,8 @@ const EditableField = ({
           name={name}
           value={value ?? ""}
           onChange={onChange}
+          maxLength={maxLength}
+          inputMode={inputMode}
           className="w-full bg-transparent text-sm font-bold text-gray-900 dark:text-white placeholder-gray-400 outline-none"
           placeholder={`Enter ${label}`}
         />

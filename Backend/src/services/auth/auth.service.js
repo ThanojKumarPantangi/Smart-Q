@@ -11,6 +11,8 @@ import { createSecurityEvent, sendSecurityEmail } from "./securityAlert.service.
 import {updateDeviceRecord} from "./deviceSecurity.service.js"
 import verifyBothLocations from "../../utils/verfiyLocation.util.js"
 import {validateLoginGeofence} from "./checkLoginGeofence.service.js"
+import { validatePassword } from "../../utils/password.util.js";
+
 const BCRYPT_ROUNDS = parseInt(process.env.BCRYPT_ROUNDS || "12", 10);
 
 export const loginService = async (email, password, req) => {
@@ -150,6 +152,12 @@ export const signupService = async ({
     throw new Error("User already exists with email or phone");
   }
 
+  const validpass = validatePassword(password);
+
+  if (!validpass.ok) {
+    throw new Error(validpass.reason);
+  }
+
   const hashedPassword = await bcrypt.hash(password, BCRYPT_ROUNDS);
 
   const user = await User.create({
@@ -188,6 +196,12 @@ export const doctorSignupService = async ({
 
   if (doctor.password) {
     throw new Error("Doctor already completed signup");
+  }
+
+  const validpass = validatePassword(password);
+
+  if (!validpass.ok) {
+    throw new Error(validpass.reason);
   }
 
   const hashedPassword = await bcrypt.hash(password, BCRYPT_ROUNDS);

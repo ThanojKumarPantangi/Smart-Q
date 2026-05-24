@@ -1,94 +1,291 @@
 import { turnCredentialsApi } from "../../api/consulation.api";
 
-export const createPeerConnection = async (
-  localStream,
-  socket,
-  callIdRef,
-  roomId,
-  onRemoteStream,
-  onConnectionStateChange
-) => {
+/* =========================================
+   CREATE PEER CONNECTION
+========================================= */
 
-  try {
+export const createPeerConnection =
+  async (
+    localStream,
+    socket,
+    callIdRef,
+    roomId,
+    onRemoteStream,
+    onConnectionStateChange
+  ) => {
+    try {
+      /* =====================================
+         GET TURN / ICE SERVERS
+      ===================================== */
 
-    /* ---------- GET TURN CREDENTIALS ---------- */
+      const response =
+        await turnCredentialsApi();
 
-    const res = await turnCredentialsApi();
-    const { iceServers } = res;
+      const {
+        iceServers = [],
+      } = response;
 
-    const pc = new RTCPeerConnection({
-      iceServers,
-      iceTransportPolicy: "all"
-    });
+      /* =====================================
+         PEER CONNECTION
+      ===================================== */
 
-    /* ---------- ADD LOCAL TRACKS ---------- */
+      const pc =
+        new RTCPeerConnection(
+          {
+            iceServers,
 
-    localStream.getTracks().forEach(track => {
-      pc.addTrack(track, localStream);
-    });
+            iceTransportPolicy:
+              "all",
 
-    /* ---------- REMOTE STREAM ---------- */
+            bundlePolicy:
+              "balanced",
 
-    const remoteStream = new MediaStream();
+            rtcpMuxPolicy:
+              "require",
+          }
+        );
 
-    pc.ontrack = (event) => {
-      event.streams[0].getTracks().forEach(track => {
-        remoteStream.addTrack(track);
-      });
+      /* =====================================
+         CONNECTION TIMEOUT
+      ===================================== */
 
-      onRemoteStream(remoteStream);
-    };
+      let connectionTimeout =
+        setTimeout(
+          () => {
+            if (
+              pc.connectionState !==
+              "connected"
+            ) {
+              console.log(
+                "Peer connection timeout"
+              );
 
-    /* ---------- ICE CONNECTION STATE ---------- */
+              pc.close();
+            }
+          },
 
-    pc.oniceconnectionstatechange = () => {
-      console.log("ICE state:", pc.iceConnectionState);
-    };
+          30000
+        );
 
-    /* ---------- PEER CONNECTION STATE ---------- */
+      /* =====================================
+         ADD LOCAL TRACKS
+      ===================================== */
 
-    pc.onconnectionstatechange = () => {
-      const state = pc.connectionState;
-      console.log("Peer connection state:", state);
+      localStream
+        .getTracks()
+        .forEach(
+          (track) => {
+            pc.addTrack(
+              track,
+              localStream
+            );
+          }
+        );
 
-      if (onConnectionStateChange) {
-        onConnectionStateChange(state);
-      }
-    };
+      /* =====================================
+         REMOTE STREAM
+      ===================================== */
 
-    /* ---------- ICE GATHERING ---------- */
+      const remoteStream =
+        new MediaStream();
 
-    pc.onicegatheringstatechange = () => {
-      console.log("ICE gathering state:", pc.iceGatheringState);
-    };
+      const addedTracks =
+        new Set();
 
-    /* ---------- ICE CANDIDATE ---------- */
+      pc.ontrack =
+        (event) => {
+          event.streams[0]
+            .getTracks()
+            .forEach(
+              (
+                track
+              ) => {
+                if (
+                  addedTracks.has(
+                    track.id
+                  )
+                ) {
+                  return;
+                }
 
-    pc.onicecandidate = ({ candidate }) => {
+                addedTracks.add(
+                  track.id
+                );
 
-      if (!candidate) return;
+                remoteStream.addTrack(
+                  track
+                );
+              }
+            );
 
-      socket.emit("webrtc:ice-candidate", {
-        roomId,
-        candidate,
-        callId:callIdRef
-      });
+          onRemoteStream?.(
+            remoteStream
+          );
+        };
 
-    };
+      /* =====================================
+         ICE CONNECTION STATE
+      ===================================== */
 
-    /* ---------- DEBUG ---------- */
+      pc.oniceconnectionstatechange =
+        async () => {
+          console.log(
+            "ICE state:",
+            pc.iceConnectionState
+          );
 
-    pc.onnegotiationneeded = () => {
-      console.log("Negotiation needed");
-    };
+          /* ===============================
+             ICE FAILURE RECOVERY
+          =============================== */
 
-    pc.onsignalingstatechange = () => {
-      console.log("Signaling state:", pc.signalingState);
-    };
+          if (
+            pc.iceConnectionState ===
+            "failed"
+          ) {
+            socket.emit(
+              "webrtc:ice-restart",
+              {
+                roomId,
 
-    return pc;
+                callId:
+                  callIdRef.current,
+              }
+            );
+          }
+        };
 
-  } catch (error) {
-    console.log("Peer connection error:", error);
-  }
-};
+      /* =====================================
+         PEER CONNECTION STATE
+      ===================================== */
+
+      pc.onconnectionstatechange =
+        () => {
+          const state =
+            pc.connectionState;
+
+          console.log(
+            "Peer connection state:",
+            state
+          );
+
+          /* ===============================
+             CLEAR TIMEOUT
+          =============================== */
+
+          if (
+            state ===
+            "connected"
+          ) {
+            clearTimeout(
+              connectionTimeout
+            );
+          }
+
+          onConnectionStateChange?.(
+            state
+          );
+        };
+
+      /* =====================================
+         ICE GATHERING
+      ===================================== */
+
+      pc.onicegatheringstatechange =
+        () => {
+          console.log(
+            "ICE gathering state:",
+            pc.iceGatheringState
+          );
+        };
+
+      /* =====================================
+         ICE CANDIDATE
+      ===================================== */
+
+      pc.onicecandidate =
+        ({
+          candidate,
+        }) => {
+          if (
+            !candidate
+          ) {
+            return;
+          }
+
+          socket.emit(
+            "webrtc:ice-candidate",
+            {
+              roomId,
+
+              candidate,
+
+              callId:
+                callIdRef.current,
+            }
+          );
+        };
+
+      /* =====================================
+         NEGOTIATION NEEDED
+      ===================================== */
+
+      pc.onnegotiationneeded =
+        () => {
+          console.log(
+            "Negotiation needed"
+          );
+        };
+
+      /* =====================================
+         SIGNALING STATE
+      ===================================== */
+
+      pc.onsignalingstatechange =
+        () => {
+          console.log(
+            "Signaling state:",
+            pc.signalingState
+          );
+        };
+
+      /* =====================================
+         CLEANUP
+      ===================================== */
+
+      pc.cleanup = () => {
+        try {
+          clearTimeout(
+            connectionTimeout
+          );
+
+          pc.getSenders().forEach(
+            (
+              sender
+            ) => {
+              if (
+                sender.track
+              ) {
+                sender.track.stop();
+              }
+            }
+          );
+
+          pc.close();
+        } catch (error) {
+          console.log(
+            "Peer cleanup failed:",
+            error
+          );
+        }
+      };
+
+      return pc;
+    } catch (error) {
+      console.log(
+        "Peer connection error:",
+        error
+      );
+
+      throw error;
+    }
+  };
