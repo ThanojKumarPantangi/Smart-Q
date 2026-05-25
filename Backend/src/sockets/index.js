@@ -10,9 +10,6 @@ import {
   removeSocketFromSession,
 } from "./sessionSocketMap.js";
 
-import { registerConsultationSocket } from "./consultation.socket.js";
-import { registerWebRTCSocket } from "./webrtc.socket.js";
-
 let io;
 
 /* =========================================
@@ -248,9 +245,9 @@ export const initSocket = (server) => {
        REGISTER MODULE SOCKETS
     ========================================= */
 
-    registerConsultationSocket(io, socket);
+    // registerConsultationSocket(io, socket);
 
-    registerWebRTCSocket(io, socket);
+    // registerWebRTCSocket(io, socket);
 
     /* =========================================
        DISCONNECT CLEANUP

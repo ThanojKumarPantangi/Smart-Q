@@ -8,8 +8,6 @@ import { calculateWaitingTime } from "../../utils/waitingTime.util.js";
 import { getStartOfISTDay } from "../../utils/formatISTTime.util.js";
 import DoctorProfile from "../../models/doctorProfile.model.js";
 
-import { createConsultationSession } from "../consulation/consultation.service.js";
-
 import redis from "../../config/redisClient.js";
 import { getQueueKey, getScore } from "../../redis/queue.redis.js";
 
@@ -278,43 +276,6 @@ export const getNextToken = async (departmentId, doctorId) => {
     throw new Error(
       "Token not found after selection"
     );
-  }
-
-  /* =========================================
-     AUTO CREATE CONSULTATION SESSION
-     ONLY FOR REMOTE CONSULTATION
-  ========================================= */
-
-  let consultationSession = null;
-
-  if (
-    nextToken.consultationType ===
-    "REMOTE"
-  ) {
-    try {
-      consultationSession =
-        await createConsultationSession({
-          tokenId: nextToken._id,
-        });
-
-      console.log(
-        `Consultation session created for token ${nextToken._id}`
-      );
-    } catch (error) {
-      console.error(
-        "Consultation session creation failed:",
-        error.message
-      );
-
-      /**
-       * Important:
-       * Queue flow should not fail because
-       * consultation creation failed.
-       *
-       * Token is already CALLED.
-       * Doctor should still continue.
-       */
-    }
   }
 
   /* =========================================

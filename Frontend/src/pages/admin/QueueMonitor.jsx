@@ -34,7 +34,7 @@ const AdminQueueMonitor = () => {
   const [filterStatus, setFilterStatus] = useState("ALL");
   const [departments, setDepartments] = useState([]);
 
-  // UI-only state (does not disturb API logic)
+  // UI-only state
   const [search, setSearch] = useState("");
   const [sortBy, setSortBy] = useState("PRIORITY"); // PRIORITY | NAME | WAITING | SERVING
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -71,7 +71,7 @@ const AdminQueueMonitor = () => {
           serving: dept.serving ?? "-",
           waiting: dept.waiting ?? 0,
 
-          // 🔥 DO NOT overwrite socket doctor
+          // DO NOT overwrite socket doctor
           doctor:
             pending?.doctor ||
             (old?.doctor && old.doctor !== "Assigned"
@@ -80,7 +80,7 @@ const AdminQueueMonitor = () => {
               ? "Assigned"
               : "-"),
 
-          // 🔥 DO NOT overwrite socket patient
+          // DO NOT overwrite socket patient
           currentPatient:
             pending?.currentPatient ||
             (old?.currentPatient && old.currentPatient !== "-"
@@ -169,7 +169,7 @@ const AdminQueueMonitor = () => {
   }, []);
 
   /* -------------------------------------------------------
-     FILTER + SEARCH + SORT (UI only)
+     FILTER + SEARCH + SORT
   ------------------------------------------------------- */
   const filteredDepts = useMemo(() => {
     const base = departments.filter((dept) => {
