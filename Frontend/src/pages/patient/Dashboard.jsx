@@ -24,10 +24,8 @@ import {useAppSelector,useAppDispatch} from "@/app/hooks";
 import { setToken } from "@/features/queue/queueSlice";
 
 function PatientDashboard() {
+
   const { socketRef } = useSocket();
-
-  // --- State Management ---
-
   const dispatch = useAppDispatch();
 
   const token=useAppSelector(state=>state.queue.token)
@@ -89,22 +87,22 @@ function PatientDashboard() {
 
   // --- 2. Scroll Listener for Sticky Mini-Token ---
   useEffect(() => {
-  let visible = false;
+    let visible = false;
 
-  const handleScroll = () => {
-    const shouldShow = window.scrollY > 370;
+    const handleScroll = () => {
+      const shouldShow = window.scrollY > 370;
 
-    if (shouldShow !== visible) {
-      visible = shouldShow;
-      setShowSticky(shouldShow);
-    }
-  };
+      if (shouldShow !== visible) {
+        visible = shouldShow;
+        setShowSticky(shouldShow);
+      }
+    };
 
-  handleScroll(); 
-  window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll(); 
+    window.addEventListener("scroll", handleScroll, { passive: true });
 
-  return () => window.removeEventListener("scroll", handleScroll);
-}, []);
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, []);
 
   // upcoming Token Handler 
   useEffect(() => {
@@ -339,8 +337,8 @@ function PatientDashboard() {
   };
 
   const itemVariants = {
-      hidden: { opacity: 0, x: -10 },
-      visible: { opacity: 1, x: 0 }
+    hidden: { opacity: 0, x: -10 },
+    visible: { opacity: 1, x: 0 }
   };
 
   // --- 4. Loading State ---

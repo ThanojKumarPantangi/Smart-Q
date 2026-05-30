@@ -9,7 +9,7 @@ node_modules/
 .env
 .env.*
 
-# Allow example env files (optional but recommended)
+# Allow example env files 
 !.env.example
 
 # ===============================
