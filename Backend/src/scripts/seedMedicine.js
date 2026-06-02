@@ -1,5 +1,4 @@
 import mongoose from "mongoose";
-
 import Medicine from "../models/medicine.model.js";
 
 const GENERIC_MASTER = {
@@ -11,10 +10,10 @@ const GENERIC_MASTER = {
     "Naproxen",
     "Tramadol",
     "Ketorolac",
-    "Mefenamic Acid"
+    "Mefenamic Acid",
   ],
 
-  "Antibiotic": [
+  Antibiotic: [
     "Amoxicillin",
     "Azithromycin",
     "Ciprofloxacin",
@@ -24,10 +23,10 @@ const GENERIC_MASTER = {
     "Ceftriaxone",
     "Clarithromycin",
     "Metronidazole",
-    "Linezolid"
+    "Linezolid",
   ],
 
-  "Antidiabetic": [
+  Antidiabetic: [
     "Metformin",
     "Glimepiride",
     "Gliclazide",
@@ -35,10 +34,10 @@ const GENERIC_MASTER = {
     "Vildagliptin",
     "Empagliflozin",
     "Insulin Regular",
-    "Insulin Glargine"
+    "Insulin Glargine",
   ],
 
-  "Cardiovascular": [
+  Cardiovascular: [
     "Amlodipine",
     "Telmisartan",
     "Losartan",
@@ -48,88 +47,119 @@ const GENERIC_MASTER = {
     "Aspirin",
     "Metoprolol",
     "Carvedilol",
-    "Furosemide"
+    "Furosemide",
   ],
 
-  "Gastrointestinal": [
+  Gastrointestinal: [
     "Omeprazole",
     "Pantoprazole",
     "Rabeprazole",
     "Ranitidine",
     "Domperidone",
     "Ondansetron",
-    "Lactulose"
+    "Lactulose",
   ],
 
-  "Respiratory": [
+  Respiratory: [
     "Salbutamol",
     "Budesonide",
     "Montelukast",
     "Levocetirizine",
     "Cetirizine",
-    "Theophylline"
+    "Theophylline",
   ],
 
-  "Psychiatric": [
+  Psychiatric: [
     "Sertraline",
     "Fluoxetine",
     "Escitalopram",
     "Alprazolam",
     "Clonazepam",
     "Olanzapine",
-    "Risperidone"
-  ]
+    "Risperidone",
+  ],
 };
 
-const COMMON_STRENGTHS = [
-  "5 mg",
-  "10 mg",
-  "20 mg",
-  "50 mg",
-  "100 mg",
-  "250 mg",
-  "500 mg"
-];
+const FORM_CONFIG = {
+  Tablet: {
+    strengths: ["250 mg", "500 mg", "650 mg"],
+    dosages: ["1 Tablet", "2 Tablets"],
+  },
 
-const COMMON_FORMS = ["Tablet", "Capsule", "Syrup", "Injection"];
+  Capsule: {
+    strengths: ["250 mg", "500 mg"],
+    dosages: ["1 Capsule", "2 Capsules"],
+  },
+
+  Syrup: {
+    strengths: ["125 mg/5 ml", "250 mg/5 ml"],
+    dosages: ["2.5 ml", "5 ml", "10 ml"],
+  },
+
+  Injection: {
+    strengths: ["50 mg", "100 mg", "500 mg"],
+    dosages: ["1 Injection", "2 ml", "5 ml"],
+  },
+};
+
+function randomItem(arr) {
+  return arr[Math.floor(Math.random() * arr.length)];
+}
 
 function createVariants() {
   const variants = [];
-  const count = 2 + Math.floor(Math.random() * 3);
+  const forms = Object.keys(FORM_CONFIG);
 
-  for (let i = 0; i < count; i++) {
+  const variantCount = 2 + Math.floor(Math.random() * 3); // 2-4 variants
+
+  for (let i = 0; i < variantCount; i++) {
+    const form = randomItem(forms);
+
     variants.push({
-      form: COMMON_FORMS[Math.floor(Math.random() * COMMON_FORMS.length)],
-      strength:
-        COMMON_STRENGTHS[Math.floor(Math.random() * COMMON_STRENGTHS.length)],
+      form,
+      strength: randomItem(FORM_CONFIG[form].strengths),
+      defaultDosage: randomItem(FORM_CONFIG[form].dosages),
     });
   }
 
   return variants;
 }
 
-async function seed() {
-  await mongoose.connect(process.env.MONGO_URI);
-  console.log("Connected to DB");
+async function seedMedicines() {
+  try {
+    await mongoose.connect(process.env.MONGO_URI);
 
-  const docs = [];
+    console.log("✅ Connected to MongoDB");
 
-  for (const category in GENERIC_MASTER) {
-    for (const drug of GENERIC_MASTER[category]) {
-      docs.push({
-        name: drug,
-        genericName: drug,
-        category,
-        variants: createVariants(),
-        isActive: true,
-      });
+    // Delete all existing medicines
+    const deleted = await Medicine.deleteMany({});
+    console.log(`🗑️ Deleted ${deleted.deletedCount} existing medicines`);
+
+    const medicines = [];
+
+    for (const category in GENERIC_MASTER) {
+      for (const drug of GENERIC_MASTER[category]) {
+        medicines.push({
+          name: drug,
+          genericName: drug,
+          category,
+          variants: createVariants(),
+          isActive: true,
+        });
+      }
     }
+
+    await Medicine.insertMany(medicines);
+
+    console.log(`✅ Inserted ${medicines.length} medicines`);
+    console.log("🎉 Medicine seeding completed");
+  } catch (error) {
+    console.error("❌ Seeding failed");
+    console.error(error);
+  } finally {
+    await mongoose.disconnect();
+    console.log("🔌 MongoDB disconnected");
   }
-
-  await Medicine.insertMany(docs);
-  console.log(`Inserted ${docs.length} medicines`);
-
-  await mongoose.disconnect();
 }
 
-seed();
+seedMedicines();

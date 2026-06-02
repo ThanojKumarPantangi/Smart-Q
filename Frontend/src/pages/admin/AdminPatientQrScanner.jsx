@@ -33,6 +33,7 @@ export default function AdminPatientQrScanner({ onFound, onClose }) {
   const [loadingCamera, setLoadingCamera] = useState(true);
   const [verifying, setVerifying] = useState(false);
   const [result, setResult] = useState(null);
+  const [scanError, setScanError] = useState("");
 
   const [cameraFacing, setCameraFacing] = useState("environment");
   const [torchSupported, setTorchSupported] = useState(false);
@@ -225,6 +226,8 @@ export default function AdminPatientQrScanner({ onFound, onClose }) {
         const res = await verifyPatientQrApi(qrText);
         const data = res?.data;
 
+        setScanError("");
+
         setResult(data);
 
         showToast({
@@ -251,10 +254,30 @@ export default function AdminPatientQrScanner({ onFound, onClose }) {
         scanLockRef.current = false;
         lastQrRef.current = null;
 
+        const message =
+          err?.response?.data?.message ||
+          err?.message ||
+          "QR verification failed";
+
+        let displayMessage = message;
+
+        if (message === "QR expired or invalid") {
+          displayMessage =
+            "This QR code has expired. Ask the patient to generate a new QR code.";
+        }
+
+        if (message === "Invalid QR format") {
+          displayMessage =
+            "This is not a valid Smart-Q patient QR code.";
+        }
+
+        setScanError(displayMessage);
+
         showToast({
           type: "error",
-          message: err?.response?.data?.message || "QR verification failed",
+          message
         });
+
       } finally {
         if (mountedRef.current) {
           setVerifying(false);
@@ -270,6 +293,7 @@ export default function AdminPatientQrScanner({ onFound, onClose }) {
     try {
       setLoadingCamera(true);
       setResult(null);
+      setScanError("");
 
       scanLockRef.current = false;
       lastQrRef.current = null;
@@ -345,16 +369,16 @@ export default function AdminPatientQrScanner({ onFound, onClose }) {
     setCameraFacing((prev) => (prev === "environment" ? "user" : "environment"));
   };
 
-  const handleScanAgain = async () => {
-    showToast(null);
-    setTorchOn(false);
-    setTorchSupported(false);
+  // const handleScanAgain = async () => {
+  //   showToast(null);
+  //   setTorchOn(false);
+  //   setTorchSupported(false);
 
-    scanLockRef.current = false;
-    lastQrRef.current = null;
+  //   scanLockRef.current = false;
+  //   lastQrRef.current = null;
 
-    await startScanner();
-  };
+  //   await startScanner();
+  // };
 
   return (
     <div className="min-h-screen bg-gray-50 dark:bg-gray-950 p-4 md:p-6">
@@ -468,56 +492,48 @@ export default function AdminPatientQrScanner({ onFound, onClose }) {
             )}
           </div>
 
-          <div className="p-4 text-sm text-gray-500 dark:text-gray-400">
-            Keep the QR inside the box. Scan beep will play once detected.
-          </div>
-        </motion.div>
-
-        <AnimatePresence>
-          {result && (
-            <motion.div
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 10 }}
-              className="rounded-2xl border border-emerald-200 dark:border-emerald-900/40 bg-emerald-50 dark:bg-emerald-900/10 p-5"
-            >
-              <div className="flex items-start justify-between gap-4 flex-wrap">
+          <AnimatePresence mode="wait">
+            {scanError ? (
+              <motion.div
+                key="error"
+                initial={{ opacity: 0, y: -10 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.25 }}
+                className="mx-4 mt-4 rounded-xl border border-red-200 dark:border-red-900/40 bg-red-50 dark:bg-red-950/20 p-4"
+              >
                 <div className="flex items-start gap-3">
-                  <CheckCircle2
-                    className="text-emerald-600 dark:text-emerald-400 mt-1"
-                    size={20}
+                  <XCircle
+                    size={18}
+                    className="text-red-500 mt-0.5 shrink-0"
                   />
+
                   <div>
-                    <h3 className="text-base font-extrabold text-gray-900 dark:text-white">
-                      Patient Verified
-                    </h3>
-                    <p className="text-sm text-gray-600 dark:text-gray-300 mt-1">
-                      <span className="font-bold">Name:</span>{" "}
-                      {result?.name || "—"}
+                    <p className="font-semibold text-red-700 dark:text-red-400">
+                      Scan Failed
                     </p>
-                    <p className="text-sm text-gray-600 dark:text-gray-300">
-                      <span className="font-bold">Phone:</span>{" "}
-                      {result?.phone || "—"}
-                    </p>
-                    <p className="text-sm text-gray-600 dark:text-gray-300">
-                      <span className="font-bold">Patient ID:</span>{" "}
-                      {result?.patientId || "—"}
+
+                    <p className="text-sm text-red-600 dark:text-red-300">
+                      {scanError}
                     </p>
                   </div>
                 </div>
-
-                <button
-                  type="button"
-                  onClick={handleScanAgain}
-                  className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-800 transition-all"
-                >
-                  <XCircle size={16} />
-                  Scan Again
-                </button>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="help"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="p-4 text-sm text-gray-500 dark:text-gray-400"
+              >
+                Keep the QR inside the box. Scan beep will play once detected.
+              </motion.div>
+            )}
+          </AnimatePresence>
+          
+        </motion.div>
       </div>
     </div>
   );

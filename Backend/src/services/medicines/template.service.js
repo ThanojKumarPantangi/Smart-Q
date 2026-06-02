@@ -27,8 +27,11 @@ export const getDoctorTemplates = async (doctorId) => {
     doctor: doctorId,
     isActive: true,
   })
-    .populate("medicines.medicine")
-    .sort({ createdAt: -1 }); 
+    .populate(
+      "medicines.medicine",
+      "name genericName category"
+    )
+    .sort({ createdAt: -1 });
 
   return templates;
 };

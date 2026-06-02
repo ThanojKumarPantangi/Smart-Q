@@ -16,7 +16,7 @@ export const createVisit = async ({
 
   if (!token) throw new Error("Token Not Found");
 
-  // 🔒 Check if visit already exists
+  // Check if visit already exists
   const existingVisit = await Visit.findOne({ token: tokenId });
   if (existingVisit) {
     throw new Error("Visit already created for this token");
@@ -26,6 +26,17 @@ export const createVisit = async ({
     throw new Error("Token is not in the valid state for visit creation");
   }
 
+  const normalizedPrescriptions = prescriptions.map((p) => ({
+    medicine: p.medicineId || null,
+    medicineName: p.medicineName || "",
+    form: p.form || "",
+    strength: p.strength || "",
+    dosage: p.dosage || "",
+    frequency: p.frequency || "",
+    duration: p.duration || "",
+    instructions: p.instructions || "",
+  }));
+
   return await Visit.create({
     patient: token.patient._id,
     doctor: doctorId,
@@ -33,12 +44,11 @@ export const createVisit = async ({
     token: token._id,
     symptoms,
     diagnosis,
-    prescriptions,
+    prescriptions: normalizedPrescriptions,
     followUpDate,
     vitals,
   });
 };
-
 
 export const getPatientVisitsService = async (
   patientId,

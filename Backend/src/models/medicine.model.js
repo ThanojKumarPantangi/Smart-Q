@@ -18,14 +18,6 @@ const medicineVariantSchema = new Schema(
       type: String,
       trim: true,
     },
-    defaultFrequency: {
-      type: String,
-      trim: true,
-    },
-    defaultInstructions: {
-      type: String,
-      trim: true,
-    },
   },
   { _id: false }
 );

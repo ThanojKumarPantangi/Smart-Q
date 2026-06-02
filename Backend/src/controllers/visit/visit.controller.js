@@ -41,7 +41,7 @@ export const getPatientVisitsController = async (req, res) => {
 
     let patientId;
 
-    // 🧑‍⚕️ Doctor/Admin → patientId comes from params
+    // Doctor/Admin → patientId comes from params
     if (role === "DOCTOR" || role === "ADMIN") {
       patientId = req.params.patientId;
 
@@ -51,7 +51,7 @@ export const getPatientVisitsController = async (req, res) => {
         });
       }
 
-      // 🔐 Doctor must be related to this patient
+      // Doctor must be related to this patient
       if (role === "DOCTOR") {
         const hasAccess = await Visit.exists({
           patient: patientId,
@@ -66,7 +66,7 @@ export const getPatientVisitsController = async (req, res) => {
       }
     }
 
-    // 🧑 Patient → patientId comes from JWT
+    // Patient → patientId comes from JWT
     if (role === "PATIENT") {
       patientId = userId;
     }

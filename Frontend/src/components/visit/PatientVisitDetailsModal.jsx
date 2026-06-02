@@ -309,7 +309,19 @@ const PatientVisitDetailsModal = ({
                                     <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                                       {visit.prescriptions.map((p, i) => (
                                         <tr key={i} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
-                                          <td className="px-4 py-3 font-bold text-slate-800 dark:text-slate-200">{p?.medicineName}</td>
+
+                                          <td className="px-4 py-3">
+                                            <div className="font-black text-slate-900 dark:text-slate-100">
+                                              {p?.medicineName || "—"}
+                                            </div>
+
+                                            {(p?.form || p?.strength) && (
+                                              <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 font-medium">
+                                                {[p?.form, p?.strength].filter(Boolean).join(" • ")}
+                                              </div>
+                                            )}
+                                          </td>
+
                                           <td className="px-4 py-3">
                                             <div className="font-semibold text-slate-700 dark:text-slate-300">{p?.dosage}</div>
                                             {(p?.frequency || p?.instructions) && (

@@ -25,7 +25,6 @@ const createEmptyMedicine = () => ({
   form: "",
   strength: "",
   dosage: "",
-  isDosageLocked: true,
   frequency: "",
   duration: "",
   instructions: "",
@@ -226,8 +225,7 @@ const DoctorTemplates = () => {
               medicineName: name,
               form,
               strength,
-              dosage: strength || defaultDosage || "", 
-              isDosageLocked: true, 
+              dosage: defaultDosage || "", 
               frequency: defaultFrequency || "", 
               instructions: defaultInstructions || "", 
               duration: "",
@@ -265,7 +263,6 @@ const DoctorTemplates = () => {
         form: m.variant?.form || "",
         strength: m.variant?.strength || "",
         dosage: m.dosage || "",
-        isDosageLocked: true,
         frequency: m.frequency || "",
         duration: m.duration || "",
         instructions: m.instructions || "",
@@ -298,12 +295,6 @@ const DoctorTemplates = () => {
   const updateMedicine = (index, field, value) =>
     setFormData((p) => {
       const updated = p.medicines.map((m, i) => (i === index ? { ...m, [field]: value } : m));
-      return { ...p, medicines: updated };
-    });
-
-  const toggleDosageLock = (index) =>
-    setFormData((p) => {
-      const updated = p.medicines.map((m, i) => (i === index ? { ...m, isDosageLocked: !m.isDosageLocked } : m));
       return { ...p, medicines: updated };
     });
 
@@ -693,28 +684,45 @@ const DoctorTemplates = () => {
 
                                 {/* Prescription Rules Grid */}
                                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-6 z-10 relative">
-                                  <div className="sm:col-span-4">
-                                    <label className={labelClass}>Dosage</label>
-                                    <div className="relative group/input">
-                                      <input 
-                                        placeholder="e.g., 500mg" 
-                                        className={`${inputBaseClass} pr-12 ${m.isDosageLocked ? 'bg-slate-100 dark:bg-slate-800 text-slate-500 border-dashed cursor-not-allowed opacity-80' : ''}`} 
-                                        value={m.dosage} 
-                                        onChange={(e) => updateMedicine(index, "dosage", e.target.value)} 
-                                        disabled={!!m.isDosageLocked} 
+                                  <div className="sm:col-span-3">
+                                    <label className={labelClass}>
+                                      Strength
+                                      <span className="ml-2 text-xs text-slate-400">
+                                        (Auto-selected)
+                                      </span>
+                                    </label>
+                                    <div className="relative">
+                                      <input
+                                        value={m.strength}
+                                        readOnly
+                                        placeholder="Selected automatically"
+                                        title="Strength is controlled by the selected medicine variant"
+                                        className={`${inputBaseClass} bg-slate-100 dark:bg-slate-800 text-slate-500 cursor-not-allowed pr-12`}
                                       />
-                                      <button 
-                                        type="button" 
-                                        onClick={() => toggleDosageLock(index)} 
-                                        className={`absolute right-2 top-1/2 -translate-y-1/2 p-2 rounded-lg transition-all ${m.isDosageLocked ? 'text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/30' : 'text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/40 shadow-sm'}`}
-                                        title={m.isDosageLocked ? "Unlock to edit dosage" : "Lock dosage"}
-                                      >
-                                        {m.isDosageLocked ? <Lock size={16} /> : <Unlock size={16} />}
-                                      </button>
+
+                                      <div className="absolute right-3 top-1/2 -translate-y-1/2">
+                                        <Lock
+                                          size={16}
+                                          className="text-slate-400"
+                                        />
+                                      </div>
                                     </div>
                                   </div>
 
-                                  <div className="sm:col-span-4">
+                                  <div className="sm:col-span-3">
+                                    <label className={labelClass}>Dosage</label>
+
+                                    <input
+                                      placeholder="e.g. 1 Tablet"
+                                      className={inputBaseClass}
+                                      value={m.dosage}
+                                      onChange={(e) =>
+                                        updateMedicine(index, "dosage", e.target.value)
+                                      }
+                                    />
+                                  </div>
+
+                                  <div className="sm:col-span-3">
                                     <label className={labelClass}>Frequency</label>
                                     <div className="relative group/input">
                                       <Clock size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within/input:text-sky-500 transition-colors" />
@@ -722,7 +730,7 @@ const DoctorTemplates = () => {
                                     </div>
                                   </div>
 
-                                  <div className="sm:col-span-4">
+                                  <div className="sm:col-span-3">
                                     <label className={labelClass}>Duration</label>
                                     <div className="relative group/input">
                                       <CalendarDays size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within/input:text-sky-500 transition-colors" />

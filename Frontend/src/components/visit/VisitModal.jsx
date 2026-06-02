@@ -308,7 +308,7 @@ const VisitRecordModal = ({ isOpen, onClose, onSave, saving }) => {
         medicineName: name,
         form,
         strength,
-        dosage: matched?.dosage ??strength?? "",
+        dosage: matched?.dosage ?? defaultDosage ?? "",
         frequency: matched?.frequency ?? defaultFrequency ?? "",
         duration: matched?.duration ?? "",
         instructions:
@@ -574,19 +574,27 @@ const VisitRecordModal = ({ isOpen, onClose, onSave, saving }) => {
                     <AnimatePresence initial={false}>
                       {prescriptions.map((item, index) => (
                         <motion.div
-                          layout
                           key={item.id}
-                          initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                          layout="position"
+                          initial={
+                            prefersReducedMotion ? false : { opacity: 0, y: 8 }
+                          }
                           animate={{ opacity: 1, y: 0 }}
-                          exit={prefersReducedMotion ? false : { opacity: 0, y: -6 }}
+                          exit={
+                            prefersReducedMotion ? false : { opacity: 0, y: -6 }
+                          }
                           transition={{ duration: 0.25 }}
                           className="group bg-slate-50 dark:bg-slate-900/50 p-3 md:p-0 md:bg-transparent md:dark:bg-transparent rounded-xl md:rounded-none border border-slate-200 dark:border-slate-800 md:border-none"
                         >
-                          <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-start md:items-center">
-                            
+                          <div className="grid grid-cols-1 md:grid-cols-12 gap-3 items-start">
+
+                            {/* Medicine */}
                             <div className="col-span-1 md:col-span-3">
-                              <span className="md:hidden text-xs font-medium text-slate-500 mb-1 block">Medicine Name</span>
-                              <div className="relative">
+                              <span className="md:hidden text-xs font-medium text-slate-500 mb-1 block">
+                                Medicine Name
+                              </span>
+
+                              <div className="relative overflow-visible">
                                 <BaseInput
                                   placeholder="Search medicine..."
                                   value={item.medicineName}
@@ -597,87 +605,147 @@ const VisitRecordModal = ({ isOpen, onClose, onSave, saving }) => {
                                 />
 
                                 {activeSearchIndex === index && (
-                                  <div className="absolute z-50 mt-2 w-full bg-white border rounded-lg shadow max-h-60 overflow-auto">
-                                    
+                                  <div className="absolute z-50 mt-2 w-full bg-white border rounded-lg shadow-lg max-h-60 overflow-auto">
                                     {isSearching && (
                                       <div className="p-3 text-center text-sm text-slate-500">
                                         Searching medicines...
                                       </div>
                                     )}
 
-                                    {!isSearching && searchResults.length === 0 && (
-                                      <div className="p-3 text-center text-sm text-slate-400">
-                                        No medicines found
-                                      </div>
-                                    )}
-
-                                    {!isSearching && searchResults.map((result, i) => (
-                                      <div
-                                        key={`${result.medicineId}-${result.form}-${result.strength}-${i}`}
-                                        onClick={() => handleVariantSelect(result, index)}
-                                        className="p-2 hover:bg-slate-100 cursor-pointer"
-                                      >
-                                        <div className="font-medium">
-                                          {result.name}
+                                    {!isSearching &&
+                                      searchResults.length === 0 && (
+                                        <div className="p-3 text-center text-sm text-slate-400">
+                                          No medicines found
                                         </div>
-                                        <div className="text-xs text-slate-500">
-                                          {result.form} • {result.strength}
-                                        </div>
-                                      </div>
-                                    ))}
+                                      )}
 
+                                    {!isSearching &&
+                                      searchResults.map((result, i) => (
+                                        <div
+                                          key={`${result.medicineId}-${result.form}-${result.strength}-${i}`}
+                                          onClick={() =>
+                                            handleVariantSelect(result, index)
+                                          }
+                                          className="p-2 hover:bg-slate-100 cursor-pointer"
+                                        >
+                                          <div className="font-medium">
+                                            {result.name}
+                                          </div>
+
+                                          <div className="text-xs text-slate-500">
+                                            {result.form} • {result.strength}
+                                          </div>
+                                        </div>
+                                      ))}
                                   </div>
                                 )}
                               </div>
+
+                              {/* Reserved height prevents layout jump */}
+                              <div className="h-5 ml-2 mt-1">
+                                <span className="text-xs text-slate-500 dark:text-slate-400 font-medium">
+                                  {item.strength
+                                    ? `${item.form ? `${item.form} • ` : ""}${item.strength}`
+                                    : "\u00A0"}
+                                </span>
+                              </div>
                             </div>
 
+                            {/* Dosage */}
                             <div className="col-span-1 md:col-span-2 grid grid-cols-2 md:grid-cols-1 gap-3">
                               <div>
-                                <span className="md:hidden text-xs font-medium text-slate-500 mb-1 block">Dosage</span>
+                                <span className="md:hidden text-xs font-medium text-slate-500 mb-1 block">
+                                  Dosage
+                                </span>
+
                                 <BaseInput
-                                  placeholder="500mg"
+                                  placeholder="1 Tablet"
                                   value={item.dosage}
-                                  onChange={(e) => updatePrescription(index, "dosage", e.target.value)}
+                                  onChange={(e) =>
+                                    updatePrescription(
+                                      index,
+                                      "dosage",
+                                      e.target.value
+                                    )
+                                  }
                                 />
                               </div>
+
                               <div className="md:hidden">
-                                <span className="text-xs font-medium text-slate-500 mb-1 block">Frequency</span>
+                                <span className="text-xs font-medium text-slate-500 mb-1 block">
+                                  Frequency
+                                </span>
+
                                 <BaseInput
                                   placeholder="1-0-1"
                                   value={item.frequency}
-                                  onChange={(e) => updatePrescription(index, "frequency", e.target.value)}
+                                  onChange={(e) =>
+                                    updatePrescription(
+                                      index,
+                                      "frequency",
+                                      e.target.value
+                                    )
+                                  }
                                 />
                               </div>
                             </div>
 
+                            {/* Frequency Desktop */}
                             <div className="hidden md:block col-span-2">
                               <BaseInput
                                 placeholder="1-0-1"
                                 value={item.frequency}
-                                onChange={(e) => updatePrescription(index, "frequency", e.target.value)}
+                                onChange={(e) =>
+                                  updatePrescription(
+                                    index,
+                                    "frequency",
+                                    e.target.value
+                                  )
+                                }
                               />
                             </div>
 
+                            {/* Duration + Instructions */}
                             <div className="col-span-1 md:col-span-4 grid grid-cols-2 gap-3">
                               <div>
-                                <span className="md:hidden text-xs font-medium text-slate-500 mb-1 block">Duration</span>
+                                <span className="md:hidden text-xs font-medium text-slate-500 mb-1 block">
+                                  Duration
+                                </span>
+
                                 <BaseInput
                                   placeholder="5 Days"
                                   value={item.duration}
-                                  onChange={(e) => updatePrescription(index, "duration", e.target.value)}
+                                  onChange={(e) =>
+                                    updatePrescription(
+                                      index,
+                                      "duration",
+                                      e.target.value
+                                    )
+                                  }
                                 />
                               </div>
+
                               <div>
-                                <span className="md:hidden text-xs font-medium text-slate-500 mb-1 block">Instructions</span>
+                                <span className="md:hidden text-xs font-medium text-slate-500 mb-1 block">
+                                  Instructions
+                                </span>
+
                                 <BaseInput
                                   placeholder="After food"
                                   value={item.instructions}
-                                  onChange={(e) => updatePrescription(index, "instructions", e.target.value)}
+                                  onChange={(e) =>
+                                    updatePrescription(
+                                      index,
+                                      "instructions",
+                                      e.target.value
+                                    )
+                                  }
                                 />
                               </div>
                             </div>
 
-                            <div className="col-span-1 flex items-center justify-end">
+                            {/* Delete */}
+                            <div className="col-span-1 flex items-start justify-end">
                               {prescriptions.length > 1 && (
                                 <button
                                   type="button"
@@ -685,10 +753,13 @@ const VisitRecordModal = ({ isOpen, onClose, onSave, saving }) => {
                                   className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 rounded-lg transition-colors w-full md:w-auto flex justify-center mt-2 md:mt-0"
                                 >
                                   <Trash2 size={16} />
-                                  <span className="md:hidden ml-2 text-sm">Remove</span>
+                                  <span className="md:hidden ml-2 text-sm">
+                                    Remove
+                                  </span>
                                 </button>
                               )}
                             </div>
+
                           </div>
                         </motion.div>
                       ))}

@@ -48,7 +48,6 @@ const sectionVariants = {
 };
 
 const VisitDetailsModal = ({ isOpen, onClose, visit, statusConfig = {} }) => {
-  // ✅ DO NOT early-return before hooks (React rule)
 
   // ---------- Status Config ----------
   const defaultStatusConfig = {
@@ -111,7 +110,6 @@ const VisitDetailsModal = ({ isOpen, onClose, visit, statusConfig = {} }) => {
     });
   }, [followUpDate]);
 
-  // ✅ Now safe to early return (after hooks)
   if (!isOpen || !visit) return null;
 
   return (
@@ -396,21 +394,35 @@ const VisitDetailsModal = ({ isOpen, onClose, visit, statusConfig = {} }) => {
                             key={idx}
                             className="hover:bg-gray-50/70 dark:hover:bg-gray-800/30 transition-colors"
                           >
-                            <td className="px-5 py-4 font-black text-gray-900 dark:text-gray-100">
-                              {p?.medicineName || "—"}
-                            </td>
+                            {/* Medicine */}
+                            <td className="px-5 py-4">
+                              <div className="font-black text-gray-900 dark:text-gray-100">
+                                {p?.medicineName || "—"}
+                              </div>
 
-                            <td className="px-5 py-4 text-gray-600 dark:text-gray-300">
-                              <div className="font-black">{p?.dosage || "—"}</div>
-                              {(p?.frequency || p?.instructions) && (
-                                <div className="text-[10px] text-gray-400 mt-1 font-semibold">
-                                  {[p?.frequency, p?.instructions]
-                                    .filter(Boolean)
-                                    .join(" · ")}
+                              {(p?.form || p?.strength) && (
+                                <div className="text-[10px] text-gray-900 dark:text-gray-100 mt-1 font-semibold">
+                                  {[p?.form, p?.strength].filter(Boolean).join(" • ")}
                                 </div>
                               )}
                             </td>
 
+                            {/* Dosage / Frequency / Instructions */}
+                            <td className="px-5 py-4 text-gray-600 dark:text-gray-300">
+                              <div className="font-black">
+                                {p?.dosage || p?.frequency || "—"}
+                              </div>
+
+                              {(p?.frequency || p?.instructions) && (
+                                <div className="text-[10px] text-gray-400 mt-1 font-semibold">
+                                  {[p?.frequency, p?.instructions]
+                                    .filter(Boolean)
+                                    .join(" • ")}
+                                </div>
+                              )}
+                            </td>
+
+                            {/* Duration */}
                             <td className="px-5 py-4 text-gray-600 dark:text-gray-300 font-black">
                               {p?.duration || "—"}
                             </td>

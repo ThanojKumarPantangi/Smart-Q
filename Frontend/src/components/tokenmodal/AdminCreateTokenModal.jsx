@@ -189,23 +189,16 @@ const AdminCreateTokenModal = ({
             exit={{ opacity: 0 }}
             className="fixed inset-0 z-[99999] bg-black/90 backdrop-blur-xl flex items-center justify-center p-4 sm:p-6"
           >
-            <motion.div 
-                initial={{ scale: 0.9, opacity: 0 }}
-                animate={{ scale: 1, opacity: 1 }}
-                exit={{ scale: 0.9, opacity: 0 }}
-                className="w-full max-w-3xl h-[80vh] relative rounded-3xl overflow-hidden shadow-2xl border border-white/10"
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="w-full max-w-3xl h-[93vh] relative rounded-3xl overflow-hidden shadow-2xl border border-white/10"
             >
               <AdminPatientQrScanner
                 onFound={handleQrFound}
                 onClose={() => setShowScanner(false)}
               />
-              {/* Floating Close Button */}
-              <button
-                onClick={() => setShowScanner(false)}
-                className="absolute top-6 right-6 p-3 bg-black/40 backdrop-blur-md border border-white/10 rounded-full hover:bg-white/10 text-white transition-all z-50 group"
-              >
-                <X size={24} className="group-hover:rotate-90 transition-transform duration-300" />
-              </button>
             </motion.div>
           </motion.div>
         )}
@@ -234,10 +227,6 @@ const AdminCreateTokenModal = ({
                   <h2 className="text-3xl font-black tracking-tight text-gray-900 dark:text-white">
                     New Appointment
                   </h2>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 font-medium mt-1 flex items-center gap-2">
-                    <span className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
-                    System Online
-                  </p>
                 </div>
               </div>
 
@@ -310,14 +299,30 @@ const AdminCreateTokenModal = ({
                                 </div>
                               </div>
                             </div>
-                            <button 
-                                onClick={() => { setPatientId(""); setPatientInfo(null); }} 
-                                className="group flex items-center gap-2 px-5 py-2.5 bg-white dark:bg-gray-800 text-gray-500 hover:text-red-500 rounded-xl text-xs font-bold uppercase tracking-wider border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-all active:scale-95"
-                            >
-                              <span className="group-hover:hidden">Verified</span>
-                              <span className="hidden group-hover:inline">Change</span>
-                              <X size={14} className="hidden group-hover:block" />
-                            </button>
+                            <div className="flex flex-col sm:flex-row gap-2">
+                              <button
+                                onClick={() => {
+                                  setPatientId("");
+                                  setPatientInfo(null);
+                                  setShowScanner(true);
+                                }}
+                                className="flex items-center justify-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-xs font-bold uppercase tracking-wider shadow-sm hover:shadow-md transition-all active:scale-95"
+                              >
+                                <QrCode size={14} />
+                                Scan Again
+                              </button>
+
+                              <button
+                                onClick={() => {
+                                  setPatientId("");
+                                  setPatientInfo(null);
+                                }}
+                                className="flex items-center justify-center gap-2 px-5 py-2.5 bg-white dark:bg-gray-800 text-gray-500 hover:text-red-500 rounded-xl text-xs font-bold uppercase tracking-wider border border-gray-200 dark:border-gray-700 shadow-sm hover:shadow-md transition-all active:scale-95"
+                              >
+                                <X size={14} />
+                                Change Patient
+                              </button>
+                            </div>
                           </div>
                         </div>
                       </motion.div>
@@ -334,8 +339,8 @@ const AdminCreateTokenModal = ({
                         <div className="p-6 md:p-8 flex flex-col md:flex-row gap-6 items-center md:items-end">
                           <div className="flex-1 w-full space-y-3">
                             <label className="text-xs font-bold text-gray-500 uppercase tracking-widest ml-1 flex items-center gap-2">
-                                <QrCode size={14} className="text-indigo-500" />
-                                Scan ID Card
+                              <QrCode size={14} className="text-indigo-500" />
+                              Scan ID Card
                             </label>
                             <div className="relative group">
                               <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
@@ -367,9 +372,9 @@ const AdminCreateTokenModal = ({
                               <label className="text-xs font-bold text-gray-400 uppercase tracking-widest ml-1 flex items-center justify-between">
                                 <span className="flex items-center gap-2"><Search size={14} /> Database Lookup</span>
                                 {lookupError && (
-                                    <span className="text-red-500 normal-case flex items-center gap-1 animate-pulse">
-                                        <AlertTriangle size={12} /> {lookupError}
-                                    </span>
+                                  <span className="text-red-500 normal-case flex items-center gap-1 animate-pulse">
+                                    <AlertTriangle size={12} /> {lookupError}
+                                  </span>
                                 )}
                               </label>
                               <div className="relative group">
@@ -377,11 +382,11 @@ const AdminCreateTokenModal = ({
                                   <Phone size={20} className="text-gray-400 group-focus-within:text-violet-500 transition-colors" />
                                 </div>
                                 <input 
-                                    value={lookupValue} 
-                                    onChange={(e) => { setLookupValue(e.target.value); setLookupError(""); }} 
-                                    onKeyDown={(e) => e.key === 'Enter' && handleLookupPatient()} 
-                                    placeholder="Enter phone number or email address..." 
-                                    className="w-full pl-12 pr-4 py-4 bg-white dark:bg-[#0f121a] border border-gray-200 dark:border-gray-700 rounded-2xl outline-none focus:ring-4 focus:ring-violet-500/10 focus:border-violet-500 transition-all text-sm text-gray-900 dark:text-white placeholder-gray-400 shadow-sm" 
+                                  value={lookupValue} 
+                                  onChange={(e) => { setLookupValue(e.target.value); setLookupError(""); }} 
+                                  onKeyDown={(e) => e.key === 'Enter' && handleLookupPatient()} 
+                                  placeholder="Enter phone number or email address..." 
+                                  className="w-full pl-12 pr-4 py-4 bg-white dark:bg-[#0f121a] border border-gray-200 dark:border-gray-700 rounded-2xl outline-none focus:ring-4 focus:ring-violet-500/10 focus:border-violet-500 transition-all text-sm text-gray-900 dark:text-white placeholder-gray-400 shadow-sm" 
                                 />
                               </div>
                             </div>

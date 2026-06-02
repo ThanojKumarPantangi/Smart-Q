@@ -1,7 +1,54 @@
-import mongoose  from "mongoose";
+import mongoose from "mongoose";
 
-const visitSchema=new mongoose.Schema(
-{
+const prescriptionSchema = new mongoose.Schema(
+  {
+    // Reference to medicine catalog
+    medicine: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Medicine",
+    },
+
+    // Snapshot fields (preserved forever)
+    medicineName: {
+      type: String,
+      trim: true,
+    },
+
+    form: {
+      type: String,
+      trim: true,
+    },
+
+    strength: {
+      type: String,
+      trim: true,
+    },
+
+    dosage: {
+      type: String,
+      trim: true,
+    },
+
+    frequency: {
+      type: String,
+      trim: true,
+    },
+
+    duration: {
+      type: String,
+      trim: true,
+    },
+
+    instructions: {
+      type: String,
+      trim: true,
+    },
+  },
+  { _id: false }
+);
+
+const visitSchema = new mongoose.Schema(
+  {
     patient: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
@@ -24,7 +71,7 @@ const visitSchema=new mongoose.Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Token",
       required: true,
-      unique: true, 
+      unique: true,
     },
 
     symptoms: {
@@ -34,28 +81,37 @@ const visitSchema=new mongoose.Schema(
 
     diagnosis: {
       type: String,
-      trim: true
+      trim: true,
     },
+
     vitals: {
       temperature: String,
       bp: String,
       pulse: String,
       weight: String,
     },
-    prescriptions: [
-      {
-        medicineName: String,
-        dosage: String,
-        frequency: String,
-        duration: String,
-        instructions: String,
-      },
-    ],
-    followUpDate:{ 
-      type: Date 
+
+    // QR lookup identifier
+    prescriptionUid: {
+      type: String,
+      unique: true,
+      sparse: true,
+    },
+
+    prescriptions: {
+      type: [prescriptionSchema],
+      default: [],
+    },
+
+    followUpDate: {
+      type: Date,
     },
   },
   { timestamps: true }
-)
+);
 
-export default mongoose.model("Visit",visitSchema)
+// Query optimization indexes
+visitSchema.index({ patient: 1, createdAt: -1 });
+visitSchema.index({ doctor: 1, createdAt: -1 });
+
+export default mongoose.model("Visit", visitSchema);
