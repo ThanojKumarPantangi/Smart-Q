@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
-import puppeteer from "puppeteer";
+import puppeteer from "puppeteer-core";
+import chromium from "@sparticuz/chromium";
 
 import Visit from "../../models/visit.model.js";
 
@@ -90,6 +91,12 @@ export const generatePrescriptionPdf = async (visitId) => {
   );
 
   const browser = await puppeteer.launch({
+    executablePath: await chromium.executablePath(),
+    args: [
+      ...chromium.args,
+      "--no-sandbox",
+      "--disable-setuid-sandbox",
+    ],
     headless: true,
   });
 
