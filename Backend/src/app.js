@@ -7,6 +7,7 @@ import redis  from "./config/redisClient.js";
 import authRoutes from "./routes/auth/auth.routes.js";
 import queueRoutes from "./routes/queue/queue.routes.js";
 import visitRoutes from "./routes/visit/visit.routes.js";
+import reportRoutes from "./routes/visit/report.route.js";
 import adminRoutes from "./routes/user/admin.routes.js";
 import otpRoutes from "./routes/auth/otp.routes.js";
 import analyticsRoutes from "./routes/analytics/analytics.routes.js";
@@ -68,6 +69,7 @@ app.use((req, res, next) => {
 app.use("/api/auth",authRoutes);
 app.use("/api/queue",globalLimiter,queueRoutes);
 app.use("/api/visits",globalLimiter, visitRoutes);
+app.use("/api/reports",globalLimiter, reportRoutes)
 app.use("/api/admin",globalLimiter, adminRoutes);
 app.use("/api/otp", globalLimiter,otpRoutes);
 app.use("/api/analytics",globalLimiter, analyticsRoutes);

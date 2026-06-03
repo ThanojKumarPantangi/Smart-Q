@@ -350,9 +350,6 @@ export const getNextToken = async (departmentId, doctorId) => {
         nextToken.patient?.name,
       consultationType:
         nextToken.consultationType,
-      roomId:
-        consultationSession?.roomId ||
-        null,
     }
   );
 
@@ -364,10 +361,7 @@ export const getNextToken = async (departmentId, doctorId) => {
      FINAL RETURN
   ========================================= */
 
-  return {
-    token: nextToken,
-    consultationSession,
-  };
+  return nextToken;
 };
 
 /* ===================== COMPLETE TOKEN ===================== */

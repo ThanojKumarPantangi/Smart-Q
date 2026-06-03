@@ -48,6 +48,13 @@ export const getDoctorProfileByIdApi = (doctorId) => {
   return api.get(`/api/doctorProfile/${doctorId}`);
 };
 
+export const getDoctorProfilePatientByIdApi = (doctorId) => {
+  if (!doctorId || typeof doctorId !== "string") {
+    throw new Error("getDoctorProfileByIdApi requires a doctorId string");
+  }
+  return api.get(`/api/doctorProfile/patient/${doctorId}`);
+};
+
 export const getPublicDoctorsApi = () => {
   return api.get("/api/doctorProfile/doctors");
 };

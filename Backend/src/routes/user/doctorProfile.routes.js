@@ -7,6 +7,7 @@ import {
   updateMyDoctorProfile,
   adminUpdateDoctorProfile,
   getPublicDoctors,
+  getDoctorProfilePatientByUserId
 } from "../../controllers/user/doctorProfile.controller.js";
 
 const router = express.Router();
@@ -48,12 +49,21 @@ router.post(
 );
 
 /**
- * Admin / Patient → get doctor profile by userId
+ * Admin → get doctor profile by userId
  */
 router.get(
   "/:userId",
-  ...protect("ADMIN", "PATIENT"),
+  ...protect("ADMIN"),
   getDoctorProfileById
+);
+
+/**
+ * PATIENT → get doctor profile by userId
+ */
+router.get(
+  "/patient/:userId",
+  ...protect("PATIENT"),
+  getDoctorProfilePatientByUserId
 );
 
 export default router;

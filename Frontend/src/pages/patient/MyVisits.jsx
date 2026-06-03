@@ -23,7 +23,7 @@ import { getPatientVisitsApi } from "../../api/visit.api";
 import PatientVisitDetailsModal from "../../components/visit/PatientVisitDetailsModal.jsx";
 
 // doctor profile api
-import { getDoctorProfileByIdApi } from "../../api/doctor.api";
+import { getDoctorProfilePatientByIdApi } from "../../api/doctor.api";
 
 /* ===================== STATUS CONFIG ===================== */
 
@@ -161,7 +161,7 @@ const MyVisits = () => {
     try {
       setDoctorLoading(true);
 
-      const res = await getDoctorProfileByIdApi(doctorId);
+      const res = await getDoctorProfilePatientByIdApi(doctorId);
 
       if (!res?.data?.success) {
         throw new Error("Doctor profile not available");

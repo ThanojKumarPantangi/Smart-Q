@@ -2,6 +2,7 @@ import {
   fetchDoctorProfileByUserId,
   updateDoctorProfileByRole,
   fetchPublicDoctors,
+  fetchDoctorProfilePatientByUserId
 } from "../../services/users/doctorProfile.service.js";
 
 /**
@@ -37,6 +38,26 @@ export const getDoctorProfileById = async (req, res) => {
   try {
     const { userId } = req.params;
     const profile = await fetchDoctorProfileByUserId(userId);
+
+    return res.status(200).json({
+      success: true,
+      profile,
+    });
+  } catch (error) {
+    return res.status(404).json({
+      success: false,
+      message: error.message,
+    });
+  }
+};
+
+/**
+ *  Patient →  doctor profile
+ */
+export const getDoctorProfilePatientByUserId = async (req, res) => {
+  try {
+    const { userId } = req.params;
+    const profile = await fetchDoctorProfilePatientByUserId(userId);
 
     return res.status(200).json({
       success: true,

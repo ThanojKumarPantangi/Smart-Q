@@ -39,6 +39,48 @@ export const fetchDoctorProfileByUserId = async (userId) => {
   };
 };
 
+// For Patients
+export const fetchDoctorProfilePatientByUserId = async (userId) => {
+  const user = await User.findById(userId)
+    .select("name role");
+
+  if (!user) {
+    throw new Error("User not found");
+  }
+
+  if (user.role !== "DOCTOR") {
+    throw new Error("User is not a doctor");
+  }
+
+  const profile = await DoctorProfile.findOne({ user: userId })
+    .populate("department", "name consultationFee")
+    .lean();
+
+  if (!profile) {
+    throw new Error("Doctor profile not found");
+  }
+
+  return {
+    user: {
+      _id: user._id,
+      name: user.name,
+      
+    },
+    profile: {
+      specialization: profile.specialization,
+      department: profile.department
+        ? {
+            _id: profile.department._id,
+            name: profile.department.name,
+            consultationFee: profile.department.consultationFee,
+          }
+        : null,
+      experienceYears: profile.experienceYears,
+      bio: profile.bio,
+    },
+  };
+};
+
 const DOCTOR_ALLOWED_FIELDS = [
   "bio",
   "opdTimings",

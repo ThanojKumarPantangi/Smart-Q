@@ -69,26 +69,6 @@ export const loginService = async (email, password, req) => {
     deviceSecret,
   });
 
-  if (riskScore >= 50) {
-    await createSecurityEvent({
-      user,
-      type: riskScore >= 90 ? "BLOCKED_LOGIN" : "SUSPICIOUS_LOGIN",
-      ip: cleanIp,
-      country: currentCountry,
-      deviceId,
-      userAgent,
-      riskScore,
-    });
-
-    await sendSecurityEmail({
-      user,
-      ip: cleanIp,
-      country: currentCountry,
-      deviceId,
-      riskScore,
-    });
-  }
-
   if (riskScore >= 90) {
     throw new Error("Suspicious login attempt detected.");
   }
@@ -134,6 +114,27 @@ export const loginService = async (email, password, req) => {
 
   const session = await createSession(user, req, cleanIp, location, deviceId);
   const tokens = await issueTokens(user, session);
+
+  // Security Alert service
+  if (riskScore >= 50) {
+    await createSecurityEvent({
+      user,
+      type: riskScore >= 90 ? "BLOCKED_LOGIN" : "SUSPICIOUS_LOGIN",
+      ip: cleanIp,
+      country: currentCountry,
+      deviceId,
+      userAgent,
+      riskScore,
+    });
+
+    await sendSecurityEmail({
+      user,
+      ip: cleanIp,
+      country: currentCountry,
+      deviceId,
+      riskScore,
+    });
+  }
 
   return { ...tokens, user };
 };

@@ -69,7 +69,7 @@ export const createTokenController = async (req, res) => {
     triggerPushNotification({
       userId: finalPatientId,
       title: "Token Created Successfully",
-      body: "Your consultation token has been created successfully. Please wait for the doctor to call your turn.",
+      body: "Your consultation token has been created successfully.",
       url: "/patient/tokens",
     }).catch(() => {});
 

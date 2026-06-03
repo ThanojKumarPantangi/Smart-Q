@@ -35,9 +35,6 @@ import { getDoctorPatientVisitsApi, createVisitApi } from "../../api/visit.api";
 import AsyncMotionButton from "../../components/buttonmotion/AsyncMotionButton";
 import PatientProfile from "../../components/patientProfile(Doc,Adm)/patientProfileModal";
 
-// import VideoCallCore from "@/components/webrtc/VideoCallCore";
-import {startConsulationApi,endConsulationApi} from "@/api/consulation.api.js"
-
 
 const DoctorQueue = () => {
   const [queue, setQueue] = useState({
@@ -62,8 +59,6 @@ const DoctorQueue = () => {
   const [isLoadingVisits, setIsLoadingVisits] = useState(false);
   const [lastUpdatedAt, setLastUpdatedAt] = useState(null);
 
-  const [roomId, setRoomId] = useState(() => sessionStorage.getItem("roomId"));
-  const [videoOpen, setVideoOpen] = useState(false);
 
   // Button animation
   const [loading, setLoading] = useState({
@@ -198,17 +193,9 @@ const DoctorQueue = () => {
     };
   }, [token?.patient?._id]);
 
-  // Automatically join Live Appointement
-  useEffect(() => {
-    if (roomId) {
-      setVideoOpen(true);
-    }
-  }, [roomId]);
-
   // CallNext Token
   async function CallNextToken() {
     try {
-
       const res = await callNextPatientApi();
       const tokenData = res?.data?.token;
 
@@ -224,23 +211,7 @@ const DoctorQueue = () => {
 
       const patientId = tokenData?.patient?._id;
 
-      if(tokenData?.consultationType === "REMOTE" && tokenData?._id){
-        try {
-          const consultRes = await startConsulationApi({
-            tokenId: tokenData._id
-          });
-      
-          const roomId = consultRes?.data?.roomId;
-
-          if(roomId){
-            sessionStorage.setItem("roomId", roomId);
-            setRoomId(roomId);
-            setVideoOpen(true);
-          }
-        } catch (error) {
-          console.log(error);
-        }
-      }
+      console.log(patientId)
 
       if (patientId) {
         setIsLoadingVisits(true);
@@ -315,18 +286,6 @@ const DoctorQueue = () => {
   // Complete Token
   async function CompleteToken() {
     try {
-
-      if(roomId){
-        try {
-          await endConsulationApi({ roomId });
-          sessionStorage.removeItem("roomId");
-          setRoomId(null);
-          setVideoOpen(false);
-        } catch(err){
-          console.log(err);
-        }
-      }
-
       const res = await completeCurrentTokenApi();
 
       showToast({
@@ -349,18 +308,6 @@ const DoctorQueue = () => {
   // Skip Token
   async function SkipToken() {
     try {
-
-      if(roomId){
-        try {
-          await endConsulationApi({ roomId });
-          sessionStorage.removeItem("roomId");
-          setRoomId(null);
-          setVideoOpen(false);
-        } catch(err){
-          console.log(err);
-        }
-      }
-
       const res = await skipCurrentTokenApi();
 
       showToast({
