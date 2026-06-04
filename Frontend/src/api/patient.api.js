@@ -11,3 +11,7 @@ export const updatePatientProfileApi = (payload) => {
 export const getPatientQrApi = () => {
 return api.get("/api/patient-profile/my-qr");
 };
+
+export const getPharmacyQrApi = (visitId) => {
+  return api.get(`/api/pharmacy/visit/${visitId}/access`);
+};

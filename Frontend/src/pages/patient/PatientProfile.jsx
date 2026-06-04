@@ -577,7 +577,7 @@ const PatientProfile = () => {
           )}
         </AnimatePresence>
 
-        {/* ✅ QR MODAL */}
+        {/* QR MODAL */}
         <AnimatePresence>
           {showQr && (
             <motion.div

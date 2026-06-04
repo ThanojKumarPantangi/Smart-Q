@@ -16,10 +16,12 @@ import {
   Building2,
   BadgeIndianRupee,
   Thermometer,
-  Heart
+  Heart,
+  ScanLine
 } from "lucide-react";
 import { downloadPrescriptionPdfApi } from "../../api/visit.api.js";
-import AsyncMotionButton from "../buttonmotion/AsyncMotionButton.jsx"
+import AsyncMotionButton from "../buttonmotion/AsyncMotionButton.jsx";
+import { getPharmacyQrApi } from "../../api/patient.api.js";
 
 // --- Animations ---
 const overlayVars = {
@@ -55,6 +57,23 @@ const sectionContentVars = {
   },
 };
 
+const tabSlideVars = {
+  enter: (direction) => ({
+    x: direction > 0 ? 30 : -30,
+    opacity: 0,
+  }),
+  center: {
+    x: 0,
+    opacity: 1,
+    transition: { duration: 0.3, ease: "easeOut" }
+  },
+  exit: (direction) => ({
+    x: direction < 0 ? 30 : -30,
+    opacity: 0,
+    transition: { duration: 0.2, ease: "easeIn" }
+  })
+};
+
 // --- Sub-components for cleaner UI ---
 const DetailRow = ({ label, value, icon: Icon, color = "text-slate-400" }) => (
   <div className="flex items-start gap-3">
@@ -88,10 +107,16 @@ const PatientVisitDetailsModal = ({
   doctorLoading,
   fetchDoctorProfileById,
 }) => {
+  const [activeTab, setActiveTab] = useState("DETAILS");
+  const [direction, setDirection] = useState(0);
   const [openSection, setOpenSection] = useState("VISIT"); // VISIT | DOCTOR | null
   const [downloading, setDownloading] = useState(false);
 
-  console.log(doctorProfile?.specialization)
+  // QR states
+  const [qrImage, setQrImage] = useState("");
+  const [qrLoading, setQrLoading] = useState(false);
+  const [qrError, setQrError] = useState("");
+  const [code, setCode] = useState("");
 
   // --- Configuration ---
   const defaultStatusConfig = {
@@ -125,7 +150,7 @@ const PatientVisitDetailsModal = ({
   const followUpDate = visit?.followUpDate ?? null;
   const doctorId = visit?.doctor?._id;
 
-  const shortId = useMemo(() => visitId ? visitId.slice(-6).toUpperCase() : "N/A", [visitId]);
+  const shortId = useMemo(() => visitId ? visitId.slice(-6).toUpperCase() : "", [visitId]);
   
   const formattedDate = useMemo(() => {
     if (!createdAt) return "—";
@@ -176,6 +201,42 @@ const PatientVisitDetailsModal = ({
     }
   };
 
+ const fetchQr = async () => {
+    if (!visitId) return;
+
+    try {
+      setQrLoading(true);
+      setQrError("");
+
+      const res = await getPharmacyQrApi(visitId);
+
+      setQrImage(res?.data?.qrImage || "");
+      setCode(res?.data?.code || "");
+    } catch (err) {
+      setQrError(err?.response?.data?.message || "Failed to load QR");
+    } finally {
+      setQrLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab !== "PHARMACY" || !visitId) return;
+
+    fetchQr();
+  }, [activeTab, visitId]);
+
+  useEffect(() => {
+    setQrImage("");
+    setCode("");
+    setQrError("");
+  }, [visitId]);
+
+  const handleTabChange = (newTab) => {
+    if (newTab === activeTab) return;
+    setDirection(newTab === "PHARMACY" ? 1 : -1);
+    setActiveTab(newTab);
+  };
+
   if (!isOpen || !visit) return null;
 
   return (
@@ -208,7 +269,7 @@ const PatientVisitDetailsModal = ({
             "
           >
             {/* --- Header --- */}
-            <div className="shrink-0 relative z-20 px-6 py-5 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md border-b border-slate-100 dark:border-slate-800">
+            <div className="shrink-0 relative z-20 px-6 pt-5 pb-4 bg-white/80 dark:bg-slate-950/80 backdrop-blur-md border-b border-slate-100 dark:border-slate-800">
               <div className="flex items-center justify-between mb-4">
                 <div className="flex items-center gap-3">
                   <div className={`flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border ${currentStatus.color} ${currentStatus.border}`}>
@@ -225,7 +286,7 @@ const PatientVisitDetailsModal = ({
                 </button>
               </div>
 
-              <div className="flex items-end justify-between">
+              <div className="flex items-end justify-between mb-5">
                 <div>
                   <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Visit Summary</h2>
                   <p className="text-sm font-medium text-slate-500 dark:text-slate-400 flex items-center gap-1 mt-1">
@@ -241,210 +302,300 @@ const PatientVisitDetailsModal = ({
                   </div>
                 )}
               </div>
+
+              {/* Segmented Control Tabs */}
+              <div className="flex p-1 bg-slate-100 dark:bg-slate-900 rounded-xl w-full">
+                <button
+                  onClick={() => handleTabChange("DETAILS")}
+                  className={`flex-1 flex justify-center items-center gap-2 py-2.5 text-xs font-bold uppercase tracking-wider rounded-lg transition-all ${
+                    activeTab === "DETAILS"
+                      ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm"
+                      : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+                  }`}
+                >
+                  <ClipboardList size={14} /> Details
+                </button>
+                <button
+                  onClick={() => handleTabChange("PHARMACY")}
+                  className={`flex-1 flex justify-center items-center gap-2 py-2.5 text-xs font-bold uppercase tracking-wider rounded-lg transition-all ${
+                    activeTab === "PHARMACY"
+                      ? "bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm"
+                      : "text-slate-500 hover:text-slate-700 dark:hover:text-slate-300"
+                  }`}
+                >
+                  <Pill size={14} /> Pharmacy
+                </button>
+              </div>
             </div>
 
-            {/* --- Scrollable Body --- */}
-            <div className="flex-1 overflow-y-auto p-4 sm:p-6 no-scrollbar bg-slate-50/50 dark:bg-slate-900/50">
-              <LayoutGroup>
-                <div className="space-y-4">
-                  
-                  {/* SECTION 1: VISIT DETAILS */}
-                  <motion.div 
-                    layout 
-                    className={`
-                      rounded-2xl border overflow-hidden transition-all duration-300
-                      ${openSection === "VISIT" 
-                        ? "bg-white dark:bg-slate-900 border-blue-200 dark:border-blue-900/50 shadow-lg shadow-blue-500/5" 
-                        : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-blue-200 dark:hover:border-slate-700"}
-                    `}
-                  >
-                    <button
-                      onClick={() => toggleSection("VISIT")}
-                      className="w-full flex items-center justify-between px-5 py-4 outline-none"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className={`p-2 rounded-xl ${openSection === "VISIT" ? "bg-blue-50 text-blue-600" : "bg-slate-100 text-slate-500"} transition-colors`}>
-                          <ClipboardList size={20} />
-                        </div>
-                        <div className="text-left">
-                           <h3 className="text-sm font-bold text-slate-900 dark:text-white">Clinical Notes</h3>
-                           <p className="text-xs text-slate-500">Diagnosis, Symptoms & Vitals</p>
-                        </div>
-                      </div>
-                      <motion.div animate={{ rotate: openSection === "VISIT" ? 180 : 0 }}>
-                        <ChevronDown size={18} className="text-slate-400" />
-                      </motion.div>
-                    </button>
-
-                    <AnimatePresence>
-                      {openSection === "VISIT" && (
-                        <motion.div variants={sectionContentVars} initial="hidden" animate="visible" exit="exit">
-                          <div className="px-5 pb-5 pt-2 space-y-6">
-                            
-                            {/* Vitals Grid */}
-                            {visit?.vitals && Object.values(visit.vitals).some(Boolean) && (
-                              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                                {visit.vitals.bp && <VitalCard label="BP" value={visit.vitals.bp} unit="mmHg" icon={Activity} colorClass="text-rose-500" />}
-                                {visit.vitals.pulse && <VitalCard label="Pulse" value={visit.vitals.pulse} unit="bpm" icon={Heart} colorClass="text-red-500" />}
-                                {visit.vitals.temperature && <VitalCard label="Temp" value={visit.vitals.temperature} unit="°F" icon={Thermometer} colorClass="text-orange-500" />}
-                                {visit.vitals.weight && <VitalCard label="Weight" value={visit.vitals.weight} unit="kg" icon={Activity} colorClass="text-indigo-500" />}
+            {/* --- Scrollable Body with Horizontal Tab Animation --- */}
+            <div className="flex-1 overflow-x-hidden overflow-y-auto no-scrollbar bg-slate-50/50 dark:bg-slate-900/50 relative">
+              <AnimatePresence mode="wait" custom={direction}>
+                <motion.div
+                  key={activeTab}
+                  custom={direction}
+                  variants={tabSlideVars}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  className="p-4 sm:p-6"
+                >
+                  {activeTab === "DETAILS" ? (
+                    <LayoutGroup>
+                      <div className="space-y-4">
+                        {/* SECTION 1: VISIT DETAILS */}
+                        <motion.div 
+                          layout 
+                          className={`
+                            rounded-2xl border overflow-hidden transition-all duration-300
+                            ${openSection === "VISIT" 
+                              ? "bg-white dark:bg-slate-900 border-blue-200 dark:border-blue-900/50 shadow-lg shadow-blue-500/5" 
+                              : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-blue-200 dark:hover:border-slate-700"}
+                          `}
+                        >
+                          <button
+                            onClick={() => toggleSection("VISIT")}
+                            className="w-full flex items-center justify-between px-5 py-4 outline-none"
+                          >
+                            <div className="flex items-center gap-3">
+                              <div className={`p-2 rounded-xl ${openSection === "VISIT" ? "bg-blue-50 text-blue-600" : "bg-slate-100 text-slate-500"} transition-colors`}>
+                                <ClipboardList size={20} />
                               </div>
+                              <div className="text-left">
+                                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">Clinical Notes</h3>
+                                 <p className="text-xs text-slate-500">Diagnosis, Symptoms & Vitals</p>
+                              </div>
+                            </div>
+                            <motion.div animate={{ rotate: openSection === "VISIT" ? 180 : 0 }}>
+                              <ChevronDown size={18} className="text-slate-400" />
+                            </motion.div>
+                          </button>
+
+                          <AnimatePresence>
+                            {openSection === "VISIT" && (
+                              <motion.div variants={sectionContentVars} initial="hidden" animate="visible" exit="exit">
+                                <div className="px-5 pb-5 pt-2 space-y-6">
+                                  
+                                  {/* Vitals Grid */}
+                                  {visit?.vitals && Object.values(visit.vitals).some(Boolean) && (
+                                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                                      {visit.vitals.bp && <VitalCard label="BP" value={visit.vitals.bp} unit="mmHg" icon={Activity} colorClass="text-rose-500" />}
+                                      {visit.vitals.pulse && <VitalCard label="Pulse" value={visit.vitals.pulse} unit="bpm" icon={Heart} colorClass="text-red-500" />}
+                                      {visit.vitals.temperature && <VitalCard label="Temp" value={visit.vitals.temperature} unit="°F" icon={Thermometer} colorClass="text-orange-500" />}
+                                      {visit.vitals.weight && <VitalCard label="Weight" value={visit.vitals.weight} unit="kg" icon={Activity} colorClass="text-indigo-500" />}
+                                    </div>
+                                  )}
+
+                                  {/* Clinical Text */}
+                                  <div className="grid sm:grid-cols-2 gap-6">
+                                    <div className="space-y-2">
+                                      <h4 className="flex items-center gap-2 text-xs font-bold text-rose-500 uppercase tracking-wider">
+                                        <AlertTriangle size={12} /> Reported Symptoms
+                                      </h4>
+                                      <p className="text-sm font-medium text-slate-700 dark:text-slate-300 leading-relaxed bg-rose-50 dark:bg-rose-900/10 p-3 rounded-xl border border-rose-100 dark:border-rose-900/20">
+                                        {visit?.symptoms || "No symptoms recorded."}
+                                      </p>
+                                    </div>
+                                    <div className="space-y-2">
+                                      <h4 className="flex items-center gap-2 text-xs font-bold text-emerald-600 uppercase tracking-wider">
+                                        <BadgeCheck size={12} /> Diagnosis
+                                      </h4>
+                                      <p className="text-sm font-medium text-slate-700 dark:text-slate-300 leading-relaxed bg-emerald-50 dark:bg-emerald-900/10 p-3 rounded-xl border border-emerald-100 dark:border-emerald-900/20">
+                                        {visit?.diagnosis || "Diagnosis pending."}
+                                      </p>
+                                    </div>
+                                  </div>
+
+                                  {/* Prescriptions Table */}
+                                  <div className="space-y-2">
+                                    <h4 className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-wider">
+                                      <Pill size={12} /> Prescriptions
+                                    </h4>
+                                    {visit?.prescriptions?.length > 0 ? (
+                                      <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
+                                        <table className="w-full text-left text-sm">
+                                          <thead className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800">
+                                            <tr>
+                                              <th className="px-4 py-3 font-bold text-slate-500 text-xs">Medicine</th>
+                                              <th className="px-4 py-3 font-bold text-slate-500 text-xs">Dosage</th>
+                                              <th className="px-4 py-3 font-bold text-slate-500 text-xs text-right">Duration</th>
+                                            </tr>
+                                          </thead>
+                                          <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                                            {visit.prescriptions.map((p, i) => (
+                                              <tr key={i} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
+
+                                                <td className="px-4 py-3">
+                                                  <div className="font-black text-slate-900 dark:text-slate-100">
+                                                    {p?.medicineName || "—"}
+                                                  </div>
+
+                                                  {(p?.form || p?.strength) && (
+                                                    <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 font-medium">
+                                                      {[p?.form, p?.strength].filter(Boolean).join(" • ")}
+                                                    </div>
+                                                  )}
+                                                </td>
+
+                                                <td className="px-4 py-3">
+                                                  <div className="font-semibold text-slate-700 dark:text-slate-300">{p?.dosage}</div>
+                                                  {(p?.frequency || p?.instructions) && (
+                                                    <div className="text-[10px] text-slate-400 mt-0.5">{[p?.frequency, p?.instructions].filter(Boolean).join(" • ")}</div>
+                                                  )}
+                                                </td>
+                                                <td className="px-4 py-3 text-right font-medium text-slate-600 dark:text-slate-400">{p?.duration}</td>
+                                              </tr>
+                                            ))}
+                                          </tbody>
+                                        </table>
+                                      </div>
+                                    ) : (
+                                      <div className="p-4 rounded-xl border border-dashed border-slate-200 dark:border-slate-700 text-center text-xs text-slate-400">
+                                        No prescriptions added.
+                                      </div>
+                                    )}
+                                  </div>
+
+                                </div>
+                              </motion.div>
                             )}
-
-                            {/* Clinical Text */}
-                            <div className="grid sm:grid-cols-2 gap-6">
-                              <div className="space-y-2">
-                                <h4 className="flex items-center gap-2 text-xs font-bold text-rose-500 uppercase tracking-wider">
-                                  <AlertTriangle size={12} /> Reported Symptoms
-                                </h4>
-                                <p className="text-sm font-medium text-slate-700 dark:text-slate-300 leading-relaxed bg-rose-50 dark:bg-rose-900/10 p-3 rounded-xl border border-rose-100 dark:border-rose-900/20">
-                                  {visit?.symptoms || "No symptoms recorded."}
-                                </p>
-                              </div>
-                              <div className="space-y-2">
-                                <h4 className="flex items-center gap-2 text-xs font-bold text-emerald-600 uppercase tracking-wider">
-                                  <BadgeCheck size={12} /> Diagnosis
-                                </h4>
-                                <p className="text-sm font-medium text-slate-700 dark:text-slate-300 leading-relaxed bg-emerald-50 dark:bg-emerald-900/10 p-3 rounded-xl border border-emerald-100 dark:border-emerald-900/20">
-                                  {visit?.diagnosis || "Diagnosis pending."}
-                                </p>
-                              </div>
-                            </div>
-
-                            {/* Prescriptions Table */}
-                            <div className="space-y-2">
-                              <h4 className="flex items-center gap-2 text-xs font-bold text-slate-400 uppercase tracking-wider">
-                                <Pill size={12} /> Prescriptions
-                              </h4>
-                              {visit?.prescriptions?.length > 0 ? (
-                                <div className="rounded-xl border border-slate-200 dark:border-slate-800 overflow-hidden">
-                                  <table className="w-full text-left text-sm">
-                                    <thead className="bg-slate-50 dark:bg-slate-800/50 border-b border-slate-100 dark:border-slate-800">
-                                      <tr>
-                                        <th className="px-4 py-3 font-bold text-slate-500 text-xs">Medicine</th>
-                                        <th className="px-4 py-3 font-bold text-slate-500 text-xs">Dosage</th>
-                                        <th className="px-4 py-3 font-bold text-slate-500 text-xs text-right">Duration</th>
-                                      </tr>
-                                    </thead>
-                                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                                      {visit.prescriptions.map((p, i) => (
-                                        <tr key={i} className="hover:bg-slate-50/50 dark:hover:bg-slate-800/30">
-
-                                          <td className="px-4 py-3">
-                                            <div className="font-black text-slate-900 dark:text-slate-100">
-                                              {p?.medicineName || "—"}
-                                            </div>
-
-                                            {(p?.form || p?.strength) && (
-                                              <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 font-medium">
-                                                {[p?.form, p?.strength].filter(Boolean).join(" • ")}
-                                              </div>
-                                            )}
-                                          </td>
-
-                                          <td className="px-4 py-3">
-                                            <div className="font-semibold text-slate-700 dark:text-slate-300">{p?.dosage}</div>
-                                            {(p?.frequency || p?.instructions) && (
-                                              <div className="text-[10px] text-slate-400 mt-0.5">{[p?.frequency, p?.instructions].filter(Boolean).join(" • ")}</div>
-                                            )}
-                                          </td>
-                                          <td className="px-4 py-3 text-right font-medium text-slate-600 dark:text-slate-400">{p?.duration}</td>
-                                        </tr>
-                                      ))}
-                                    </tbody>
-                                  </table>
-                                </div>
-                              ) : (
-                                <div className="p-4 rounded-xl border border-dashed border-slate-200 dark:border-slate-700 text-center text-xs text-slate-400">
-                                  No prescriptions added.
-                                </div>
-                              )}
-                            </div>
-
-                          </div>
+                          </AnimatePresence>
                         </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </motion.div>
 
-                  {/* SECTION 2: DOCTOR DETAILS */}
-                  <motion.div 
-                    layout 
-                    className={`
-                      rounded-2xl border overflow-hidden transition-all duration-300
-                      ${openSection === "DOCTOR" 
-                        ? "bg-white dark:bg-slate-900 border-teal-200 dark:border-teal-900/50 shadow-lg shadow-teal-500/5" 
-                        : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-teal-200 dark:hover:border-slate-700"}
-                    `}
-                  >
-                    <button
-                      onClick={() => toggleSection("DOCTOR")}
-                      className="w-full flex items-center justify-between px-5 py-4 outline-none"
-                    >
-                      <div className="flex items-center gap-3">
-                        <div className={`p-2 rounded-xl ${openSection === "DOCTOR" ? "bg-teal-50 text-teal-600" : "bg-slate-100 text-slate-500"} transition-colors`}>
-                          <Stethoscope size={20} />
-                        </div>
-                        <div className="text-left">
-                           <h3 className="text-sm font-bold text-slate-900 dark:text-white">Doctor Profile</h3>
-                           <p className="text-xs text-slate-500">Consultant details & fees</p>
-                        </div>
-                      </div>
-                      <motion.div animate={{ rotate: openSection === "DOCTOR" ? 180 : 0 }}>
-                        <ChevronDown size={18} className="text-slate-400" />
-                      </motion.div>
-                    </button>
+                        {/* SECTION 2: DOCTOR DETAILS */}
+                        <motion.div 
+                          layout 
+                          className={`
+                            rounded-2xl border overflow-hidden transition-all duration-300
+                            ${openSection === "DOCTOR" 
+                              ? "bg-white dark:bg-slate-900 border-teal-200 dark:border-teal-900/50 shadow-lg shadow-teal-500/5" 
+                              : "bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-teal-200 dark:hover:border-slate-700"}
+                          `}
+                        >
+                          <button
+                            onClick={() => toggleSection("DOCTOR")}
+                            className="w-full flex items-center justify-between px-5 py-4 outline-none"
+                          >
+                            <div className="flex items-center gap-3">
+                              <div className={`p-2 rounded-xl ${openSection === "DOCTOR" ? "bg-teal-50 text-teal-600" : "bg-slate-100 text-slate-500"} transition-colors`}>
+                                <Stethoscope size={20} />
+                              </div>
+                              <div className="text-left">
+                                 <h3 className="text-sm font-bold text-slate-900 dark:text-white">Doctor Profile</h3>
+                                 <p className="text-xs text-slate-500">Consultant details & fees</p>
+                              </div>
+                            </div>
+                            <motion.div animate={{ rotate: openSection === "DOCTOR" ? 180 : 0 }}>
+                              <ChevronDown size={18} className="text-slate-400" />
+                            </motion.div>
+                          </button>
 
-                    <AnimatePresence>
-                      {openSection === "DOCTOR" && (
-                        <motion.div variants={sectionContentVars} initial="hidden" animate="visible" exit="exit">
-                          <div className="px-5 pb-5 pt-2">
-                             {!doctorId ? (
-                                <p className="text-xs text-rose-500 font-medium">Doctor information unavailable.</p>
-                             ) : doctorLoading ? (
-                                <div className="animate-pulse space-y-3">
-                                  <div className="h-4 bg-slate-200 rounded w-1/3"></div>
-                                  <div className="h-16 bg-slate-100 rounded-xl"></div>
-                                </div>
-                             ) : doctorProfile ? (
-                                <div className="space-y-4">
-                                   <div className="flex items-center gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
-                                      <div className="w-12 h-12 rounded-full bg-teal-100 dark:bg-teal-900/30 flex items-center justify-center text-teal-700 dark:text-teal-400 font-bold text-lg">
-                                        {doctorProfile.name?.toUpperCase()?.charAt(0)}
+                          <AnimatePresence>
+                            {openSection === "DOCTOR" && (
+                              <motion.div variants={sectionContentVars} initial="hidden" animate="visible" exit="exit">
+                                <div className="px-5 pb-5 pt-2">
+                                   {!doctorId ? (
+                                      <p className="text-xs text-rose-500 font-medium">Doctor information unavailable.</p>
+                                   ) : doctorLoading ? (
+                                      <div className="animate-pulse space-y-3">
+                                        <div className="h-4 bg-slate-200 rounded w-1/3"></div>
+                                        <div className="h-16 bg-slate-100 rounded-xl"></div>
                                       </div>
-                                      <div>
-                                        <h4 className="font-bold text-slate-900 dark:text-white">Dr. {doctorProfile.name?.toUpperCase()}</h4>
-                                        <p className="text-xs text-slate-500 dark:text-slate-400">{doctorProfile.specialization} • {doctorProfile.experienceYears} Years Exp.</p>
-                                      </div>
-                                   </div>
+                                   ) : doctorProfile ? (
+                                      <div className="space-y-4">
+                                         <div className="flex items-center gap-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-800">
+                                            <div className="w-12 h-12 rounded-full bg-teal-100 dark:bg-teal-900/30 flex items-center justify-center text-teal-700 dark:text-teal-400 font-bold text-lg">
+                                              {doctorProfile.name?.toUpperCase()?.charAt(0)}
+                                            </div>
+                                            <div>
+                                              <h4 className="font-bold text-slate-900 dark:text-white">Dr. {doctorProfile.name?.toUpperCase()}</h4>
+                                              <p className="text-xs text-slate-500 dark:text-slate-400">{doctorProfile.specialization} • {doctorProfile.experienceYears} Years Exp.</p>
+                                            </div>
+                                         </div>
 
-                                   <div className="grid grid-cols-2 gap-3">
-                                      <div className="p-3 rounded-xl border border-slate-100 dark:border-slate-800">
-                                         <DetailRow label="Department" value={doctorProfile.department?.name || "—"} icon={Building2} color="text-indigo-500" />
+                                         <div className="grid grid-cols-2 gap-3">
+                                            <div className="p-3 rounded-xl border border-slate-100 dark:border-slate-800">
+                                               <DetailRow label="Department" value={doctorProfile.department?.name || "—"} icon={Building2} color="text-indigo-500" />
+                                            </div>
+                                            <div className="p-3 rounded-xl border border-slate-100 dark:border-slate-800">
+                                               <DetailRow label="Consultation Fee" value={`₹${doctorProfile.department?.consultationFee || 0}`} icon={BadgeIndianRupee} color="text-emerald-500" />
+                                            </div>
+                                         </div>
+                                         
+                                         {doctorProfile.bio && (
+                                           <div className="p-3 rounded-xl border border-slate-100 dark:border-slate-800">
+                                              <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">About</p>
+                                              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{doctorProfile.bio}</p>
+                                           </div>
+                                         )}
                                       </div>
-                                      <div className="p-3 rounded-xl border border-slate-100 dark:border-slate-800">
-                                         <DetailRow label="Consultation Fee" value={`₹${doctorProfile.department?.consultationFee || 0}`} icon={BadgeIndianRupee} color="text-emerald-500" />
-                                      </div>
-                                   </div>
-                                   
-                                   {doctorProfile.bio && (
-                                     <div className="p-3 rounded-xl border border-slate-100 dark:border-slate-800">
-                                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400 mb-1">About</p>
-                                        <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{doctorProfile.bio}</p>
-                                     </div>
+                                   ) : (
+                                     <p className="text-xs text-slate-400">Profile could not be loaded.</p>
                                    )}
                                 </div>
-                             ) : (
-                               <p className="text-xs text-slate-400">Profile could not be loaded.</p>
-                             )}
-                          </div>
+                              </motion.div>
+                            )}
+                          </AnimatePresence>
                         </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </motion.div>
+                      </div>
+                    </LayoutGroup>
+                  ) : (
+                    /* SECTION: PHARMACY */
+                    <div className="flex flex-col items-center justify-center py-6 px-4 space-y-8">
+                      <div className="p-1 bg-white dark:bg-white rounded-3xl shadow-sm border border-slate-200 min-h-[172px] min-w-[172px] flex items-center justify-center">
+                        {qrLoading ? (
+                          // Loading Skeleton
+                          <div className="animate-pulse flex flex-col items-center justify-center space-y-3">
+                            <div className="w-[140px] h-[140px] bg-slate-100 rounded-xl"></div>
+                          </div>
+                        ) : qrError ? (
+                          // Error State
+                          <div className="flex flex-col items-center justify-center text-center space-y-2 max-w-[140px]">
+                            <AlertTriangle size={32} className="text-rose-500" />
+                            <p className="text-xs font-medium text-slate-500">{qrError}</p>
+                            <button 
+                              onClick={fetchQr}
+                              className="text-[10px] font-bold text-slate-900 uppercase tracking-wider bg-slate-100 px-3 py-1.5 rounded-lg hover:bg-slate-200 transition-colors"
+                            >
+                              Retry
+                            </button>
+                          </div>
+                        ) : qrImage ? (
+                          <img 
+                            src={qrImage} 
+                            alt="Pharmacy Access QR Code" 
+                            className="w-[160px] h-[160px]  rounded-lg"
+                          />
+                        ) : (
+                          // Fallback
+                          <div className="flex flex-col items-center justify-center text-center px-4">
+                            <ScanLine size={28} className="text-slate-400 mb-2" />
+                            <p className="text-sm font-medium text-slate-500">
+                              QR code unavailable
+                            </p>
+                            <p className="text-xs text-slate-400 mt-1">
+                              Please try again later
+                            </p>
+                          </div>
+                        )}
+                      </div>
 
-                </div>
-              </LayoutGroup>
+                      <div className="text-center space-y-1">
+                        <p className="text-xs font-bold uppercase tracking-widest text-slate-400">Pharmacy Code</p>
+                        <p className="text-3xl font-black text-slate-900 dark:text-white tracking-[0.2em]">{code}</p>
+                      </div>
+                      
+                      <div className="w-full max-w-sm flex items-center justify-between px-6 py-4 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-2xl border border-emerald-100 dark:border-emerald-500/20">
+                        <div className="flex items-center gap-2">
+                          <BadgeIndianRupee size={20} />
+                          <span className="text-sm font-bold uppercase tracking-wider">Estimated Cost</span>
+                        </div>
+                        <span className="text-xl font-black">₹ TBD</span>
+                      </div>
+                    </div>
+                  )}
+                </motion.div>
+              </AnimatePresence>
             </div>
 
             {/* --- Footer --- */}

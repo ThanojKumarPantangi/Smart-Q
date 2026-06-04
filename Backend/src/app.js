@@ -20,6 +20,7 @@ import userRoutes from "./routes/user/user.routes.js";
 import patientProfileRoutes from "./routes/user/patientProfile.routes.js";
 import medicineRoutes from "./routes/medicines/medicine.routes.js";
 import templateRoutes from "./routes/medicines/template.routes.js";
+import pharmacyRoutes from "./routes/user/pharmacy.routes.js"
 // import consultationRoutes from "./routes/consultation/consultation.routes.js";
 import turnRoutes from "./routes/auth/turn.routes.js";
 import lyricRoutes from "./routes/audio/lyric.routes.js";
@@ -82,6 +83,7 @@ app.use("/api/users",globalLimiter,userRoutes);
 app.use("/api/patient-profile",globalLimiter, patientProfileRoutes);
 app.use("/api/medicines",globalLimiter, medicineRoutes);
 app.use("/api/templates",globalLimiter, templateRoutes);
+app.use("/api/pharmacy",globalLimiter, pharmacyRoutes);
 // app.use("/api/consultations",globalLimiter, consultationRoutes);
 app.use("/api/turn-credentials",globalLimiter, turnRoutes);
 
