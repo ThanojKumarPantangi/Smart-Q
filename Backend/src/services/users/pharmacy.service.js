@@ -103,16 +103,36 @@ export const getVisitByToken = async (token) => {
   const { visitId } = data;
 
   const visit = await Visit.findById(visitId)
-    .populate("patient")
-    .populate("doctor")
-    .populate("department")
-    .populate("prescriptions.medicine");
+    .populate("patient", "name")
+    .populate("doctor", "name");
 
   if (!visit) {
     throw new Error("Visit not found");
   }
 
-  return visit;
+  return {
+    patient: {
+      name: visit.patient.name,
+    },
+
+    doctor: {
+      name: visit.doctor.name,
+    },
+
+    diagnosis: visit.diagnosis,
+
+    followUpDate: visit.followUpDate,
+
+    prescriptions: visit.prescriptions.map((p) => ({
+      medicineName: p.medicineName,
+      form: p.form,
+      strength: p.strength,
+      dosage: p.dosage,
+      frequency: p.frequency,
+      duration: p.duration,
+      instructions: p.instructions,
+    })),
+  };
 };
 
 export const getVisitByCode = async (code) => {
@@ -127,16 +147,37 @@ export const getVisitByCode = async (code) => {
   const { visitId } = data;
 
   const visit = await Visit.findById(visitId)
-    .populate("patient")
-    .populate("doctor")
-    .populate("department")
-    .populate("prescriptions.medicine");
+    .populate("patient", "name")
+    .populate("doctor", "name");
+
 
   if (!visit) {
     throw new Error("Visit not found");
   }
 
-  return visit;
+  return {
+    patient: {
+      name: visit.patient.name,
+    },
+
+    doctor: {
+      name: visit.doctor.name,
+    },
+
+    diagnosis: visit.diagnosis,
+
+    followUpDate: visit.followUpDate,
+
+    prescriptions: visit.prescriptions.map((p) => ({
+      medicineName: p.medicineName,
+      form: p.form,
+      strength: p.strength,
+      dosage: p.dosage,
+      frequency: p.frequency,
+      duration: p.duration,
+      instructions: p.instructions,
+    })),
+  };
 };
 
 export const completePurchase = async (token) => {
@@ -173,5 +214,6 @@ export const completePurchase = async (token) => {
 
   return {
     success: true,
+    message: "Purchase completed successfully"
   };
 };

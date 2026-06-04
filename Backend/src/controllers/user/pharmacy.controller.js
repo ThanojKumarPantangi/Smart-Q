@@ -1,6 +1,6 @@
 import * as pharmacyService from "../../services/users/pharmacy.service.js";
 
-export const generateAccess = async (req, res, next) => {
+export const generateAccess = async (req, res) => {
   try {
     const { visitId } = req.params;
 
@@ -11,7 +11,10 @@ export const generateAccess = async (req, res, next) => {
 
     res.status(200).json(data);
   } catch (err) {
-    next(err);
+    res.status(400).json({
+      success: false,
+      message: err.message,
+    });
   }
 };
 
@@ -24,11 +27,14 @@ export const scanQr = async (req, res, next) => {
 
     res.status(200).json(visit);
   } catch (err) {
-    next(err);
+    res.status(400).json({
+      success: false,
+      message: err.message,
+    });
   }
 };
 
-export const scanCode = async (req, res, next) => {
+export const scanCode = async (req, res) => {
   try {
     const { code } = req.body;
 
@@ -37,14 +43,16 @@ export const scanCode = async (req, res, next) => {
 
     res.status(200).json(visit);
   } catch (err) {
-    next(err);
+    res.status(400).json({
+      success: false,
+      message: err.message,
+    });
   }
 };
 
 export const completePurchase = async (
   req,
   res,
-  next
 ) => {
   try {
     const { token } = req.body;
@@ -54,6 +62,9 @@ export const completePurchase = async (
 
     res.status(200).json(result);
   } catch (err) {
-    next(err);
+    res.status(400).json({
+      success: false,
+      message: err.message,
+    });
   }
 };

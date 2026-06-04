@@ -17,6 +17,7 @@ import {
   BadgeIndianRupee,
   Thermometer,
   Heart,
+  QrCode,
   ScanLine
 } from "lucide-react";
 import { downloadPrescriptionPdfApi } from "../../api/visit.api.js";
@@ -545,8 +546,13 @@ const PatientVisitDetailsModal = ({
                       <div className="p-1 bg-white dark:bg-white rounded-3xl shadow-sm border border-slate-200 min-h-[172px] min-w-[172px] flex items-center justify-center">
                         {qrLoading ? (
                           // Loading Skeleton
-                          <div className="animate-pulse flex flex-col items-center justify-center space-y-3">
-                            <div className="w-[140px] h-[140px] bg-slate-100 rounded-xl"></div>
+                          <div className="animate-pulse">
+                            <div className="w-[160px] h-[160px] rounded-xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                              <QrCode
+                                size={90}
+                                className="text-slate-300 dark:text-slate-700"
+                              />
+                            </div>
                           </div>
                         ) : qrError ? (
                           // Error State
