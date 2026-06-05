@@ -14,7 +14,7 @@ export const protect = (...roles) => {
   // Authentication + geofencing + role checking
   return [
     authMiddleware,
-    // geofenceMiddleware,
+    geofenceMiddleware,
     roleMiddleware(...roles),
   ];
 };

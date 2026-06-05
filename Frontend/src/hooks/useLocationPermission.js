@@ -106,9 +106,9 @@ export default function useLocationPermission() {
   useEffect(() => {
     if (isAllowed !== true) return;
 
-    const interval = setInterval(() => {
-      requestLocation();
-    }, 4.5 * 60 * 1000);
+    const interval = setInterval(async() => {
+      await requestLocation();
+    }, 3 * 60 * 1000);
 
     return () => clearInterval(interval);
   }, [isAllowed]);

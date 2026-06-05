@@ -12,18 +12,25 @@ import {updateDeviceRecord} from "./deviceSecurity.service.js"
 import verifyBothLocations from "../../utils/verfiyLocation.util.js"
 import {validateLoginGeofence} from "./checkLoginGeofence.service.js"
 import { validatePassword } from "../../utils/password.util.js";
+import { getDeviceSecretCookieName } from "../../utils/setDeviceCookies.util.js";
 
 const BCRYPT_ROUNDS = parseInt(process.env.BCRYPT_ROUNDS || "12", 10);
 
 export const loginService = async (email, password, req) => {
   const normalizedEmail = email.trim().toLowerCase();
 
-  const { deviceId, deviceSecret } = req.cookies;
-
   const user = await User.findOne({ email: normalizedEmail }).select("+password");
+
   if (!user) throw new Error("Invalid Credentials");
 
+  const { deviceId } = req.cookies;
+
+  const deviceSecret = req.cookies[
+    getDeviceSecretCookieName(user._id)
+  ];
+
   let security = await UserSecurity.findOne({ user: user._id });
+
   if (!security) security = await UserSecurity.create({ user: user._id });
 
   // GEOFENCING ONLY FOR ADMIN & DOCTOR

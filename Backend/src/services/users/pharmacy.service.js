@@ -4,7 +4,7 @@ import QRCode from "qrcode";
 import Visit from "../../models/visit.model.js";
 import redis from "../../config/redisClient.js";
 
-const TOKEN_TTL = 60 * 15; // 15 minutes
+const TOKEN_TTL = 60 * 5; // 5 minutes
 
 function generateToken() {
   return crypto.randomBytes(32).toString("hex");

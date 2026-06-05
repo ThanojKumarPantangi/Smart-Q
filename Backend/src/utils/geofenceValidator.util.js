@@ -53,19 +53,18 @@ const coordinates = [
 const polygon = turf.polygon(coordinates);
 
 export const isInsideHospital = async (req) => {
-  let locFlag="false";
-  locFlag = req.headers["x-user-loc"];
+
   const latRaw = req.headers["x-user-lat"];
   const lngRaw = req.headers["x-user-lng"];
   const time=Number(req.headers['x-user-time']);
 
-  if (locFlag !== "true") return {isInsideGeofence:true};
-  if (latRaw === "false" || lngRaw === "false" || time=== "false") {
+  if (!latRaw || !lngRaw || !time) {
     const error = new Error("Location required");
     error.code = "LOCATION_REQUIRED";
     error.status = 403;
     throw error;
   }
+
   const lat = parseFloat(latRaw);
   const lng = parseFloat(lngRaw);
 

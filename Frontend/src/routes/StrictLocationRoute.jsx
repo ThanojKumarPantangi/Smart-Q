@@ -1,11 +1,13 @@
 import { Outlet } from "react-router-dom";
 import useLocationPermission from "../hooks/useLocationPermission";
-import { useEffect } from "react";
+import { useEffect,useState } from "react";
 import LocationPopup from "../components/Location/LocationPopup";
 import { useAuth } from "../hooks/useAuth";
 
 function StrictLocationRoute() {
   const { isAllowed, isLoading, requestLocation } = useLocationPermission();
+
+  const [isClosed, setIsClosed] = useState(false);
 
   const {user}=useAuth();
 
@@ -21,12 +23,20 @@ function StrictLocationRoute() {
 
 
   const showPopup =
-    isPrivileged && !isLoading && isAllowed === false;
+    isPrivileged && !isLoading && isAllowed === false && !isClosed;
 
   return (
     <>
       {showPopup && (
-        <LocationPopup mode="strict" onAllow={requestLocation} isAllowed={isAllowed}/>
+        <LocationPopup 
+          mode="strict" 
+          onAllow={async () => {
+            setIsClosed(true)
+            const success = await requestLocation();
+            if (!success) setIsClosed(false);
+          }}
+
+          isAllowed={isAllowed}/>
       )}
 
       <Outlet />

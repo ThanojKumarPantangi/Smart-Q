@@ -15,7 +15,7 @@ import {validateLoginGeofence} from "./checkLoginGeofence.service.js"
 import { createSecurityEvent,sendSecurityEmail } from "./securityAlert.service.js";
 import verifyBothLocations from "../../utils/verfiyLocation.util.js"
 import { updateDeviceRecord } from "./deviceSecurity.service.js";
-import { setDeviceCookies } from "../../utils/setDeviceCookies.util.js";
+import { setDeviceCookies,getDeviceSecretCookieName } from "../../utils/setDeviceCookies.util.js";
 import {createLoginVerification} from "../../controllers/auth/loginVerification.controller.js"
 
 export const verifyMfaService = async (tempToken, code, req, res) => {
@@ -126,7 +126,10 @@ export const verifyMfaService = async (tempToken, code, req, res) => {
 
   const deviceId = decoded.deviceId;
   const userAgent = req.headers["user-agent"];
-  const { deviceSecret } = req.cookies;
+  
+  const deviceSecret = req.cookies[
+    getDeviceSecretCookieName(user._id)
+  ];
 
   // FINAL GEOFENCING CHECK
   await validateLoginGeofence(user, req);
@@ -213,6 +216,7 @@ export const verifyMfaService = async (tempToken, code, req, res) => {
   // Set fresh cookies
   setDeviceCookies(
     res,
+    user,
     deviceId,
     newSecret
   );

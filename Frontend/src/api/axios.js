@@ -28,71 +28,25 @@ const processQueue = (error) => {
 api.interceptors.request.use(
   (config) => {
     let location = JSON.parse(localStorage.getItem("userLocation"));
-    const  user= JSON.parse(localStorage.getItem("user"));
 
-    const isPrivileged = user?.role === "ADMIN" || user?.role === "DOCTOR";
-
-    const sensitiveEndpoints = [
-      "/api/queue/doctor",
-      "/api/consultations/start",
-      "/api/admin",
-      "/api/visits/patient",
-      "/api/templates",
-      "/api/analytics",
-      "/api/queue/dashboard/queue-summary",
-      "/api/auth/admin/reset-mfa"
-    ];
-
-    const publicEndpoints = [
-      "/api/auth/login",
-      "/api/auth/refresh",
-      "/api/auth/logout",
-      "/api/auth/signup",
-      "/api/auth/doctor-signup",
-      "/api/auth/forgot",
-      "/api/auth/reset",
-      "/api/auth/verify-mfa",
-      "/api/auth/setup-mfa",
-      "/api/auth/verify-otp",
-    ];
-
-    const isSensitive = sensitiveEndpoints.some((url) =>
-      config.url.includes(url)
-    );
-
-    const isPublicRoute = publicEndpoints.some((url) =>
-      config.url.includes(url)
-    );
-
-    let lat,lang,time;
+    // const publicEndpoints = [
+    //   "/api/auth/login",
+    //   "/api/auth/refresh",
+    //   "/api/auth/logout",
+    //   "/api/auth/signup",
+    //   "/api/auth/doctor-signup",
+    //   "/api/auth/forgot",
+    //   "/api/auth/reset",
+    //   "/api/auth/verify-mfa",
+    //   "/api/auth/setup-mfa",
+    //   "/api/auth/verify-otp",
+    // ];
 
     if(location){
-      lat = location.lat;
-      lang = location.lng;
-      time = location.timestamp;
-    }
-
-    if(!lat || !lang || !time){
-      lat = "false";
-      lang = "false";
-      time = "false";
-    }
-
-    // CASE 1: LOGIN (attach if available)
-    if (config.url.includes("/api/auth/login")) {
-      config.headers["x-user-loc"] = "true";
-      config.headers["x-user-lat"] = lat;
-      config.headers["x-user-lng"] = lang;
-      config.headers["x-user-time"] = time;
+      config.headers["x-user-lat"] = location.lat;
+      config.headers["x-user-lng"] = location.lng;
+      config.headers["x-user-time"] = location.timestamp;
       return config;
-    }
-
-    // CASE 2: Protected + Sensitive + Privileged
-    if (!isPublicRoute && isPrivileged && isSensitive) {
-      config.headers["x-user-loc"] = "true";
-      config.headers["x-user-lat"] = lat;
-      config.headers["x-user-lng"] = lang;
-      config.headers["x-user-time"] = time;
     }
 
     return config;
@@ -179,7 +133,7 @@ api.interceptors.response.use(
 
     /* ---------- NORMAL 401 HANDLING ---------- */
 
-    if (status === 401 || (status === 500 && code === "AUTH_ERROR")) {
+    if ((status === 401 && code === "AUTH_ERROR") || (status === 500 && code === "AUTH_ERROR")) {
       localStorage.removeItem("user");
       sessionStorage.clear();
       window.location.href = "/login";
