@@ -11,7 +11,7 @@ import connectDB from "./config/database.config.js";
 import http from "http";
 import { initSocket } from "./sockets/index.js";
 import { startSecurityCleanupCron } from "./cron/securityCleanup.cron.js";
-import "./workers/birthday.worker.js";
+// import "./workers/birthday.worker.js";
 import { startBirthdayCron } from "./cron/birthday.cron.js";
 // import { startConsultationReconnectExpiryCron } from "./cron/consultationReconnectExpiry.cron.js";
 
