@@ -32,7 +32,7 @@ const createRateLimit = (
         "anonymous";
 
       // prefer logged-in user id
-      const identifier = req.user?.id || ip;
+      const identifier = ip || req.user?.id;
 
       const { success } = await limiter.limit(identifier);
 
@@ -70,7 +70,7 @@ export const authLimiter = createRateLimit(
 
 /* ---------- Token creation limiter ---------- */
 export const tokenLimiter = createRateLimit(
-  3,
+  10,
   "15 m",
   "Too many token requests. Please wait.",
   "sliding"
