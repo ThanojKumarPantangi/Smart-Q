@@ -15,10 +15,6 @@ const patientProfileSchema = new mongoose.Schema(
       match: /^\d{4}-\d{2}-\d{2}$/,
     },
 
-    lastBirthdayWishedYear: {
-      type: Number,
-    },
-
     gender: {
       type: String,
       enum: ["MALE", "FEMALE", "OTHER", "PREFER_NOT_TO_SAY"],

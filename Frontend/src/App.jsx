@@ -29,14 +29,6 @@ import SessionSecurity from "./pages/patient/SessionSecurity.jsx";
 import PatientProfile from "./pages/patient/PatientProfile.jsx";
 import UserInbox from "./pages/patient/UserInbox.jsx";
 
-import Home from "./pages/audio/Home";
-import Search from "./pages/audio/Search";
-import Playlist from "./pages/audio/Playlist";
-import NotFound from "./pages/audio/NotFound";
-import Recent from "./pages/audio/Recent";
-import ArtistPage from "./pages/audio/ArtistPage";
-import SongDetailsPage from "@/components/music/SongCard";
-
 import DoctorLayout from "./layouts/DoctorNavbarLayout.jsx";
 import DoctorDashboard from "./pages/doctor/Dashboard";
 import DoctorProfile from "./pages/doctor/DoctorProfile.jsx";
@@ -61,13 +53,10 @@ import InventoryManagement from "./pages/admin/InventoryManagement.jsx";
 import Loader from "./components/animation/Loader";
 import Logout from "./components/button/Logoutbutton.jsx";
 import ChangePasswordUI from "./components/changePassword/ChangePasswordForm.jsx";
-import AudioEngine from "@/components/music/AudioEngine";
 
 function App() {
   return (
     <>
-      <AudioEngine />
-
       <Routes>
 
         {/* ================= PUBLIC ROUTES ================= */}
@@ -107,15 +96,6 @@ function App() {
                     <Route path="change-password" element={<ChangePasswordUI />} />
                     <Route path="inbox" element={<UserInbox />} />
                     <Route path="pharmacy" element={<PharmacyDashboard />} />
-
-                    {/* MUSIC */}
-                    <Route path="music/home" element={<Home />} />
-                    <Route path="music/search" element={<Search />} />
-                    <Route path="music/song/:songId/:premtoken" element={<SongDetailsPage />} />
-                    <Route path="music/artist/:token" element={<ArtistPage />} />
-                    <Route path="music/playlist" element={<Playlist />} />
-                    <Route path="music/recent" element={<Recent />} />
-                    
                   </Route> 
                 </Route>
 

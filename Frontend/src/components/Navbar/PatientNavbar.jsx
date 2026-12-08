@@ -10,10 +10,6 @@ import {
   Users,
   X,
   MessagesSquare,
-  Home,
-  Search,
-  Library,
-  Clock,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import ThemeToggle from "../button/ThemeToggle";
@@ -28,22 +24,13 @@ const navLinks = [
   { name: "Inbox", href: "/patient/inbox", icon: MessagesSquare },
 ];
 
-const musicLinks = [
-  { name: "Music", href: "/patient/music/home", icon: Home },
-  { name: "Search", href: "/patient/music/search", icon: Search },
-  { name: "Playlist", href: "/patient/music/playlist", icon: Library },
-  { name: "Recent", href: "/patient/music/recent", icon: Clock },
-];
-
 const Navbar = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const { user } = useAuth();
-  const sliderRef = useRef(null);
   const desktopNavRef = useRef(null);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [dropdownOpen, setDropdownOpen] = useState(false);
-  const [activePage, setActivePage] = useState(0);
 
   const onLogout = () => navigate("/logout");
 
@@ -75,21 +62,6 @@ const Navbar = () => {
       transition: { type: "spring", stiffness: 300, damping: 25 }
     },
   };
-
-  useEffect(() => {
-    if (!mobileOpen || !sliderRef.current) return;
-
-    // Detect whether current route belongs to music section
-    const isMusicPage =
-      location.pathname.startsWith("/patient/music");
-
-    const targetPage = isMusicPage ? 1 : 0;
-
-    sliderRef.current.scrollTo({
-      left: sliderRef.current.clientWidth * targetPage,
-      behavior: "auto",
-    });
-  }, [mobileOpen, location.pathname]);
 
   useEffect(() => {
     if (!desktopNavRef.current) return;
@@ -137,10 +109,9 @@ const Navbar = () => {
             ref={desktopNavRef}
             className="hidden lg:flex items-center bg-gray-100/50 dark:bg-gray-900/50 p-1 rounded-full border border-gray-200 dark:border-gray-800 overflow-x-auto no-scrollbar scroll-smooth whitespace-nowrap max-w-[520px]">
             
-            {[...navLinks, ...musicLinks].map((item) => {
+            {navLinks.map((item) => {
               const isActive = location.pathname === item.href;
               const Icon = item.icon;
-              const isMusic = item.href.includes("/music");
 
               return (
                 <button
@@ -149,20 +120,14 @@ const Navbar = () => {
                   onClick={() => navigate(item.href)}
                   className={`relative px-4 py-2 rounded-full text-sm font-medium transition-colors shrink-0 ${
                     isActive
-                      ? isMusic
-                        ? "text-cyan-700 dark:text-cyan-300"
-                        : "text-teal-700 dark:text-teal-300"
+                      ? "text-teal-700 dark:text-teal-300"
                       : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
                   }`}
                 >
                   {isActive && (
                     <motion.div
                       layoutId="patientNavPill"
-                      className={`absolute inset-0 rounded-full shadow-sm border ${
-                        isMusic
-                          ? "bg-cyan-50 dark:bg-cyan-900/20 border-cyan-200 dark:border-cyan-800"
-                          : "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
-                      }`}
+                      className="absolute inset-0 rounded-full shadow-sm border bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700"
                       transition={{
                         type: "spring",
                         stiffness: 300,
@@ -277,104 +242,38 @@ const Navbar = () => {
             exit="closed"
             className="lg:hidden overflow-hidden border-b border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-950"
           >
-            {/* ================= TOP SWIPEABLE SECTION ONLY ================= */}
-            <div
-              ref={sliderRef}
-              className="overflow-x-auto flex snap-x snap-mandatory scroll-smooth no-scrollbar"
-              onScroll={(e) => {
-                const scrollLeft = e.currentTarget.scrollLeft;
-                const width = e.currentTarget.clientWidth;
-                const page = Math.round(scrollLeft / width);
-                setActivePage(page);
-              }}
-            >
-              {/* ===== PAGE 1 : SMARTQ ===== */}
-              <div className="min-w-full snap-start px-4 pt-2 space-y-1">
-                {navLinks.map((item) => {
-                  const isActive = location.pathname === item.href;
-                  const Icon = item.icon;
+            <div className="px-4 pt-2 space-y-1">
+              {navLinks.map((item) => {
+                const isActive = location.pathname === item.href;
+                const Icon = item.icon;
 
-                  return (
-                    <motion.button
-                      key={item.name}
-                      variants={mobileItemVariants}
-                      onClick={() => {
-                        navigate(item.href);
-                        setMobileOpen(false);
-                      }}
-                      className={`w-full flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-                        isActive
-                          ? "bg-teal-50 text-teal-700 dark:bg-teal-900/20 dark:text-teal-300"
-                          : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-900"
+                return (
+                  <motion.button
+                    key={item.name}
+                    variants={mobileItemVariants}
+                    onClick={() => {
+                      navigate(item.href);
+                      setMobileOpen(false);
+                    }}
+                    className={`w-full flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
+                      isActive
+                        ? "bg-teal-50 text-teal-700 dark:bg-teal-900/20 dark:text-teal-300"
+                        : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-900"
+                    }`}
+                  >
+                    <Icon
+                      className={`w-5 h-5 ${
+                        isActive ? "text-teal-600" : "text-gray-400"
                       }`}
-                    >
-                      <Icon
-                        className={`w-5 h-5 ${
-                          isActive ? "text-teal-600" : "text-gray-400"
-                        }`}
-                      />
-                      {item.name}
+                    />
+                    {item.name}
 
-                      {isActive && (
-                        <div className="ml-auto w-1.5 h-1.5 rounded-full bg-teal-500" />
-                      )}
-                    </motion.button>
-                  );
-                })}
-              </div>
-
-              {/* ===== PAGE 2 : MUSIC ===== */}
-              <div className="min-w-full snap-start px-4 pt-2 space-y-1">
-                {musicLinks.map((item) => {
-                  const isActive = location.pathname === item.href;
-                  const Icon = item.icon;
-
-                  return (
-                    <motion.button
-                      key={item.name}
-                      variants={mobileItemVariants}
-                      onClick={() => {
-                        navigate(item.href);
-                        setMobileOpen(false);
-                      }}
-                      className={`w-full flex items-center gap-3 px-4 py-2 rounded-xl text-sm font-medium transition-all ${
-                        isActive
-                          ? "bg-cyan-50 text-cyan-700 dark:bg-cyan-900/20 dark:text-cyan-300"
-                          : "text-gray-600 dark:text-gray-400 hover:bg-gray-50 dark:hover:bg-gray-900"
-                      }`}
-                    >
-                      <Icon
-                        className={`w-5 h-5 ${
-                          isActive ? "text-cyan-600" : "text-gray-400"
-                        }`}
-                      />
-                      {item.name}
-
-                      {isActive && (
-                        <div className="ml-auto w-1.5 h-1.5 rounded-full bg-cyan-500" />
-                      )}
-                    </motion.button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* ===== DOT INDICATOR BELOW TOP SECTION ===== */}
-            <div className="flex justify-center gap-2 py-2">
-              <div
-                className={`h-2 w-2 rounded-full transition-all ${
-                  activePage === 0
-                    ? "bg-teal-500 scale-110"
-                    : "bg-gray-300 dark:bg-gray-700"
-                }`}
-              />
-              <div
-                className={`h-2 w-2 rounded-full transition-all ${
-                  activePage === 1
-                    ? "bg-cyan-500 scale-110"
-                    : "bg-gray-300 dark:bg-gray-700"
-                }`}
-              />
+                    {isActive && (
+                      <div className="ml-auto w-1.5 h-1.5 rounded-full bg-teal-500" />
+                    )}
+                  </motion.button>
+                );
+              })}
             </div>
 
             {/* ===== FIXED DIVIDER ===== */}

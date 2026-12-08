@@ -1,6 +1,5 @@
 import { Outlet } from "react-router-dom";
 import PatientNavbar from "../components/Navbar/PatientNavbar";
-import PlayerBar from "@/components/music/PlayerBar";
 
 const PatientLayout = () => {
 
@@ -17,8 +16,6 @@ const PatientLayout = () => {
           <Outlet />
         </div>
       </main>
-      {/* Player */}
-      <PlayerBar />
     </div>
   );
 };

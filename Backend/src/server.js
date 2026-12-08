@@ -11,8 +11,6 @@ import connectDB from "./config/database.config.js";
 import http from "http";
 import { initSocket } from "./sockets/index.js";
 import { startSecurityCleanupCron } from "./cron/securityCleanup.cron.js";
-// import "./workers/birthday.worker.js";
-import { startBirthdayCron } from "./cron/birthday.cron.js";
 // import { startConsultationReconnectExpiryCron } from "./cron/consultationReconnectExpiry.cron.js";
 
 const startServer = async () => {
@@ -29,7 +27,6 @@ const startServer = async () => {
     server.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
       startSecurityCleanupCron();
-       startBirthdayCron();
       // startConsultationReconnectExpiryCron();
     });
 
