@@ -12,36 +12,43 @@ const prescriptionSchema = new mongoose.Schema(
     medicineName: {
       type: String,
       trim: true,
+      maxlength: 200,
     },
 
     form: {
       type: String,
       trim: true,
+      maxlength: 100,
     },
 
     strength: {
       type: String,
       trim: true,
+      maxlength: 100,
     },
 
     dosage: {
       type: String,
       trim: true,
+      maxlength: 100,
     },
 
     frequency: {
       type: String,
       trim: true,
+      maxlength: 100,
     },
 
     duration: {
       type: String,
       trim: true,
+      maxlength: 100,
     },
 
     instructions: {
       type: String,
       trim: true,
+      maxlength: 500,
     },
   },
   { _id: false }
@@ -77,23 +84,29 @@ const visitSchema = new mongoose.Schema(
     symptoms: {
       type: String,
       trim: true,
+      maxlength: 2000,
     },
 
     diagnosis: {
       type: String,
       trim: true,
+      maxlength: 2000,
     },
 
     vitals: {
-      temperature: String,
-      bp: String,
-      pulse: String,
-      weight: String,
+      temperature: { type: String, trim: true, maxlength: 30 },
+      bp: { type: String, trim: true, maxlength: 30 },
+      pulse: { type: String, trim: true, maxlength: 30 },
+      weight: { type: String, trim: true, maxlength: 30 },
     },
 
     prescriptions: {
       type: [prescriptionSchema],
       default: [],
+      validate: {
+        validator: (arr) => arr.length <= 50,
+        message: "Maximum 50 prescriptions allowed per visit",
+      },
     },
 
     followUpDate: {

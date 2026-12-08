@@ -19,6 +19,7 @@ export const createVisitController = async (req, res) => {
     const visit = await createVisit({
       tokenId,
       doctorId: req.user._id,
+      doctorDepartmentId: req.user.departments,
       symptoms,
       diagnosis,
       prescriptions,

@@ -76,6 +76,7 @@ const authMiddleware = async (req, res, next) => {
       ).catch(() => {});
     }
 
+    user.id = user._id.toString();
     req.user = user;
     req.sessionId = decoded.sessionId;
 

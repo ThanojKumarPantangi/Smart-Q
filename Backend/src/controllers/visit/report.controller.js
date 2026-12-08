@@ -4,7 +4,10 @@ export const downloadPrescriptionPdf = async (req, res) => {
   try {
     const { visitId } = req.params;
 
-    const pdfBuffer = await generatePrescriptionPdf(visitId);
+    const pdfBuffer = await generatePrescriptionPdf({
+      visitId,
+      user: req.user,
+    });
 
     res.set({
       "Content-Type": "application/pdf",
@@ -14,6 +17,13 @@ export const downloadPrescriptionPdf = async (req, res) => {
 
     return res.send(pdfBuffer);
   } catch (error) {
+    if (error.statusCode) {
+      return res.status(error.statusCode).json({
+        success: false,
+        message: error.message,
+      });
+    }
+
     console.error("downloadPrescriptionPdf error:", error);
 
     return res.status(500).json({
