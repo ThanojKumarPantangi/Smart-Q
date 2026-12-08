@@ -54,7 +54,9 @@ export const createSession = async (user, req, cleanIp,location,deviceId=null) =
 ========================================================= */
 
 export const validateSession = async (sessionId, userId) => {
-  const session = await Session.findById(sessionId);
+  const session = await Session.findById(sessionId)
+    .select("user isActive absoluteExpiresAt lastSeenAt")
+    .lean();
 
   if (!session || session.user.toString() !== userId.toString()) {
     throw new Error("Session expired");
@@ -69,12 +71,13 @@ export const validateSession = async (sessionId, userId) => {
     session.absoluteExpiresAt < new Date()
   ) {
     // revoke refresh tokens for this session
-    await RefreshToken.updateMany(
-      { session: session._id, revoked: false },
-      { revoked: true }
-    );
-
-    await Session.findByIdAndUpdate(session._id, { isActive: false });
+    await Promise.all([
+      RefreshToken.updateMany(
+        { session: session._id, revoked: false },
+        { revoked: true }
+      ),
+      Session.updateOne({ _id: session._id }, { isActive: false }),
+    ]);
 
     throw new Error("Session expired");
   }

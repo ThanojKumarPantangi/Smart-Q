@@ -39,7 +39,20 @@ const authMiddleware = async (req, res, next) => {
       });
     }
 
-    const session = await validateSession(decoded.sessionId, decoded.id);
+    let session;
+    let user;
+
+    try {
+      [session, user] = await Promise.all([
+        validateSession(decoded.sessionId, decoded.id),
+        User.findById(decoded.id).select("-password").lean(),
+      ]);
+    } catch {
+      return res.status(401).json({
+        message: "Session expired",
+        code: "SESSION_EXPIRED",
+      });
+    }
 
     if (!session || !session.isActive) {
       return res.status(401).json({
@@ -47,8 +60,6 @@ const authMiddleware = async (req, res, next) => {
         code: "SESSION_EXPIRED",
       });
     }
-
-    const user = await User.findById(decoded.id).select("-password");
 
     if (!user || !user.isActive) {
       return res.status(401).json({
@@ -58,7 +69,7 @@ const authMiddleware = async (req, res, next) => {
     }
 
     // Update session activity (non-blocking)
-    if (!session.lastSeenAt || Date.now() - session.lastSeenAt > 5 * 60 * 1000) {
+    if (!session.lastSeenAt || Date.now() - new Date(session.lastSeenAt).getTime() > 5 * 60 * 1000) {
       Session.updateOne(
         { _id: session._id },
         { lastSeenAt: new Date() }

@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import Token from "../../models/token.model.js";
 import Department from "../../models/department.model.js";
 import User from "../../models/user.model.js";
@@ -821,10 +822,33 @@ export const getDoctorQueueSummary = async ({ departmentId, userId }) => {
     console.log("Redis read failed:", err.message);
   }
 
-  const department = await Department.findById(departmentId).lean();
-  if (!department) throw new Error("Department not found");
+  // Parallel DB queries (department, doctor profile, and single aggregation for counts)
+  const [department, doctorProfile, countAgg] = await Promise.all([
+    Department.findById(departmentId).select("slotDurationMinutes").lean(),
+    DoctorProfile.findOne({ user: userId }).select("opdTimings").lean(),
+    Token.aggregate([
+      {
+        $match: {
+          department: new mongoose.Types.ObjectId(departmentId),
+          appointmentDate: today,
+        },
+      },
+      {
+        $group: {
+          _id: null,
+          totalToday: { $sum: 1 },
+          completed: {
+            $sum: { $cond: [{ $eq: ["$status", "COMPLETED"] }, 1, 0] },
+          },
+          waitingCount: {
+            $sum: { $cond: [{ $eq: ["$status", "WAITING"] }, 1, 0] },
+          },
+        },
+      },
+    ]),
+  ]);
 
-  const doctorProfile = await DoctorProfile.findOne({ user: userId }).lean();
+  if (!department) throw new Error("Department not found");
 
   const opdStartTime =
     doctorProfile?.opdTimings?.[0]?.startTime || "09:00";
@@ -833,23 +857,8 @@ export const getDoctorQueueSummary = async ({ departmentId, userId }) => {
 
   const [startHour, startMinute] = opdStartTime.split(":").map(Number);
 
-  // Parallel DB queries
-  const [totalToday, completed, waitingCount] = await Promise.all([
-    Token.countDocuments({
-      department: departmentId,
-      appointmentDate: today,
-    }),
-    Token.countDocuments({
-      department: departmentId,
-      appointmentDate: today,
-      status: "COMPLETED",
-    }),
-    Token.countDocuments({
-      department: departmentId,
-      appointmentDate: today,
-      status: "WAITING",
-    }),
-  ]);
+  const counts = countAgg[0] || { totalToday: 0, completed: 0, waitingCount: 0 };
+  const { totalToday, completed, waitingCount } = counts;
 
   //  Get next 5 tokens from Redis (CORRECT ORDER)
   const queueKey = getQueueKey(departmentId, today);

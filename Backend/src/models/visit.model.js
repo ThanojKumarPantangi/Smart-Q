@@ -106,5 +106,6 @@ const visitSchema = new mongoose.Schema(
 // Query optimization indexes
 visitSchema.index({ patient: 1, createdAt: -1 });
 visitSchema.index({ doctor: 1, createdAt: -1 });
+visitSchema.index({ createdAt: -1 });
 
 export default mongoose.model("Visit", visitSchema);
