@@ -3,10 +3,9 @@ import { protect } from "../../middlewares/protectedRoute.middleware.js";
 
 import {
   generateAccess,
-  scanQr,
-  scanCode,
-  completePurchase,
-} from "../../controllers/user/pharmacy.controller.js";
+  getVisitPrescriptionController,
+  createPharmacyOrderController,
+} from "../../controllers/medicines/pharmacy.controller.js";
 
 import {
   authLimiter
@@ -22,22 +21,16 @@ router.get(
   generateAccess
 );
 
-router.post(
-  "/scan",
-  ...protect("ADMIN"),
-  scanQr
+router.get(
+  "/prescription/:identifier",
+  // ...protect("ADMIN"),
+  getVisitPrescriptionController
 );
 
 router.post(
-  "/scan-code",
+  "/orders",
   ...protect("ADMIN"),
-  scanCode
-);
-
-router.post(
-  "/complete",
-  ...protect("ADMIN"),
-  completePurchase
+  createPharmacyOrderController
 );
 
 export default router;

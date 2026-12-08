@@ -47,13 +47,13 @@ const ConnectSuccessPopup = ({ isVisible, onClose, autoCloseDuration = 4000 }) =
               <div className="absolute top-0 left-0 right-0 h-1.5 bg-emerald-500 dark:bg-emerald-400" />
 
               {/* Manual Close Button */}
-              <button 
+              {/* <button 
                 onClick={onClose}
                 className="absolute top-4 right-4 rounded-full p-1 text-gray-400 dark:text-gray-500 hover:bg-gray-100 dark:hover:bg-gray-800 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
                 aria-label="Close notification"
               >
                 <X size={18} />
-              </button>
+              </button> */}
 
               <div className="p-6 md:p-8">
                 <div className="flex flex-col items-center text-center">

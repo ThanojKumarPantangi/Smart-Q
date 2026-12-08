@@ -448,7 +448,7 @@ const MyVisits = () => {
         </motion.section>
       </motion.main>
 
-      {/* ✅ SINGLE MODAL */}
+      {/* SINGLE MODAL */}
       <PatientVisitDetailsModal
         isOpen={!!selectedVisit}
         onClose={() => {

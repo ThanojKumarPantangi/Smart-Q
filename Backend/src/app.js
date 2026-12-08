@@ -20,7 +20,7 @@ import userRoutes from "./routes/user/user.routes.js";
 import patientProfileRoutes from "./routes/user/patientProfile.routes.js";
 import medicineRoutes from "./routes/medicines/medicine.routes.js";
 import templateRoutes from "./routes/medicines/template.routes.js";
-import pharmacyRoutes from "./routes/user/pharmacy.routes.js"
+import pharmacyRoutes from "./routes/medicines/pharmacy.routes.js"
 // import consultationRoutes from "./routes/consultation/consultation.routes.js";
 import turnRoutes from "./routes/auth/turn.routes.js";
 import lyricRoutes from "./routes/audio/lyric.routes.js";

@@ -107,8 +107,9 @@ const PatientVisitDetailsModal = ({
   doctorProfile,
   doctorLoading,
   fetchDoctorProfileById,
+  active="DETAILS"
 }) => {
-  const [activeTab, setActiveTab] = useState("DETAILS");
+  const [activeTab, setActiveTab] = useState(active);
   const [direction, setDirection] = useState(0);
   const [openSection, setOpenSection] = useState("VISIT"); // VISIT | DOCTOR | null
   const [downloading, setDownloading] = useState(false);
@@ -169,6 +170,13 @@ const PatientVisitDetailsModal = ({
   }, [followUpDate]);
 
   // --- Handlers ---
+
+  useEffect(() => {
+    if (isOpen) {
+      setActiveTab("DETAILS");
+    }
+  }, [isOpen]);
+
   useEffect(() => {
     if (!isOpen) return;
     const onKeyDown = (e) => { if (e.key === "Escape") onClose?.(); };
@@ -188,33 +196,67 @@ const PatientVisitDetailsModal = ({
   };
 
   const handleDownloadPdf = async () => {
-    if (!visitId) return;
+    return;
+    // if (!visitId) return;
 
-    try {
-      setDownloading(true);
-      const response = await downloadPrescriptionPdfApi(visitId);
-      const url = URL.createObjectURL(response.data);
-      window.open(url, "_blank");
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setDownloading(false);
-    }
+    // try {
+    //   setDownloading(true);
+    //   const response = await downloadPrescriptionPdfApi(visitId);
+    //   const url = URL.createObjectURL(response.data);
+    //   window.open(url, "_blank");
+    // } catch (error) {
+    //   console.error(error);
+    // } finally {
+    //   setDownloading(false);
+    // }
   };
 
- const fetchQr = async () => {
+  const fetchQr = async () => {
     if (!visitId) return;
 
+    const cacheKey = `pharmacyQr_${visitId}`;
+    const BUFFER_MS = 30 * 1000; // 30 seconds
+
     try {
+      // Check cached QR first
+      const cached = sessionStorage.getItem(cacheKey);
+
+      if (cached) {
+        const data = JSON.parse(cached);
+
+        if (Date.now() < data.expiresAt - BUFFER_MS) {
+          setQrImage(data.qrImage);
+          setCode(data.code);
+          return;
+        }
+
+        sessionStorage.removeItem(cacheKey);
+      }
+
       setQrLoading(true);
       setQrError("");
 
       const res = await getPharmacyQrApi(visitId);
 
-      setQrImage(res?.data?.qrImage || "");
-      setCode(res?.data?.code || "");
+      const qrData = {
+        code: res.data.code,
+        qrImage: res.data.qrImage,
+        expiresAt:
+          Date.now() + ( res.data.expiresIn * 1000),
+      };
+
+      sessionStorage.setItem(
+        cacheKey,
+        JSON.stringify(qrData)
+      );
+
+      setQrImage(qrData.qrImage);
+      setCode(qrData.code);
     } catch (err) {
-      setQrError(err?.response?.data?.message || "Failed to load QR");
+      setQrError(
+        err?.response?.data?.message ||
+        "Failed to load QR"
+      );
     } finally {
       setQrLoading(false);
     }
@@ -586,9 +628,82 @@ const PatientVisitDetailsModal = ({
                         )}
                       </div>
 
-                      <div className="text-center space-y-1">
-                        <p className="text-xs font-bold uppercase tracking-widest text-slate-400">Pharmacy Code</p>
-                        <p className="text-3xl font-black text-slate-900 dark:text-white tracking-[0.2em]">{code}</p>
+                      <div className="text-center space-y-3">
+                        <p className="text-xs font-bold uppercase tracking-widest text-slate-400">
+                          Pharmacy Code
+                        </p>
+
+                        {qrLoading ? (
+                          <>
+                            <div className="flex items-center justify-center gap-1 text-blue-500">
+                              <ScanLine size={14} className="animate-pulse" />
+                              <span className="text-xs font-semibold">
+                                Generating secure code...
+                              </span>
+                            </div>
+
+                            <div className="flex justify-center gap-2">
+                              {[...Array(6)].map((_, i) => (
+                                <div
+                                  key={i}
+                                  className="relative h-12 w-10 overflow-hidden rounded-xl border border-blue-200 bg-slate-50 dark:border-blue-900 dark:bg-slate-800"
+                                >
+                                  <motion.div
+                                    className="absolute inset-0 bg-gradient-to-r from-transparent via-blue-300/40 to-transparent"
+                                    animate={{
+                                      x: ["-100%", "250%"],
+                                    }}
+                                    transition={{
+                                      duration: 1.5,
+                                      repeat: Infinity,
+                                      delay: i * 0.08,
+                                      ease: "linear",
+                                    }}
+                                  />
+                                </div>
+                              ))}
+                            </div>
+                          </>
+                        ) : (
+                          <div className="flex justify-center gap-2">
+                            {String(code)
+                              .padStart(6, "0")
+                              .split("")
+                              .map((digit, i) => (
+                                <motion.div
+                                  key={i}
+                                  initial={{
+                                    opacity: 0,
+                                    y: 15,
+                                    scale: 0.8,
+                                  }}
+                                  animate={{
+                                    opacity: 1,
+                                    y: 0,
+                                    scale: 1,
+                                  }}
+                                  transition={{
+                                    delay: i * 0.05,
+                                    type: "spring",
+                                    stiffness: 300,
+                                    damping: 20,
+                                  }}
+                                  className="
+                                    flex h-12 w-10 items-center justify-center
+                                    rounded-xl border border-emerald-200
+                                    bg-emerald-50
+                                    dark:border-emerald-900
+                                    dark:bg-emerald-950/30
+                                    shadow-sm
+                                  "
+                                >
+                                  <span className="text-xl font-black text-slate-900 dark:text-white">
+                                    {digit}
+                                  </span>
+                                </motion.div>
+                              ))}
+                          </div>
+                        )}
                       </div>
                       
                       <div className="w-full max-w-sm flex items-center justify-between px-6 py-4 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 rounded-2xl border border-emerald-100 dark:border-emerald-500/20">

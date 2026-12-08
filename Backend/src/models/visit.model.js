@@ -91,13 +91,6 @@ const visitSchema = new mongoose.Schema(
       weight: String,
     },
 
-    // QR lookup identifier
-    prescriptionUid: {
-      type: String,
-      unique: true,
-      sparse: true,
-    },
-
     prescriptions: {
       type: [prescriptionSchema],
       default: [],

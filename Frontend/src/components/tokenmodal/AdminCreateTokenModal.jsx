@@ -23,7 +23,7 @@ import {
   ArrowRight
 } from "lucide-react";
 
-import AdminPatientQrScanner from "../../pages/admin/AdminPatientQrScanner";
+import AdminPatientQrScanner from "../QRScanner/AdminPatientQrScanner";
 import { lookupUserByPhoneOrEmailApi } from "../../api/admin.api";
 
 const AdminCreateTokenModal = ({

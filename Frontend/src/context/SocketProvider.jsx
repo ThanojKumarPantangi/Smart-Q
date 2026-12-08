@@ -1,69 +1,207 @@
-import React, { useEffect, useRef, useCallback, useState } from "react";
+import React, {
+  useEffect,
+  useRef,
+  useCallback,
+  useState,
+} from "react";
 import { io } from "socket.io-client";
 import { SocketContext } from "./SocketContext";
 
 export const SocketProvider = ({ children }) => {
-  const socketRef = useRef(
-    io(import.meta.env.VITE_API_URL, {
-      withCredentials: true,
-      autoConnect: false,
-      reconnection: true,
-      reconnectionAttempts: Infinity,
-      reconnectionDelay: 2000,
-    })
-  );
+  const socketRef = useRef(null);
+  const manuallyDisconnected = useRef(false);
 
-  const [isConnected, setIsConnected] = useState(false);
-  const [isReconnecting, setIsReconnecting] = useState(false);
+  const disconnectPopupTimerRef = useRef(null);
+  const reconnectSuccessTimerRef = useRef(null);
+
+  const [status, setStatus] = useState("disconnected");
   const [lastDisconnectedAt, setLastDisconnectedAt] = useState(null);
+  const [reconnectAttempts, setReconnectAttempts] = useState(0);
 
-  const handleConnect = useCallback(() => {
-    setIsConnected(true);
-    setIsReconnecting(false);
-  }, []);
+  const [showDisconnectPopup, setShowDisconnectPopup] =
+    useState(false);
 
-  const handleDisconnect = useCallback((reason) => {
-    setIsConnected(false);
+  const [showReconnectSuccessPopup, setShowReconnectSuccessPopup] =
+    useState(false);
 
-    // avoid popup for manual logout disconnect
-    if (reason !== "io client disconnect") {
-      setIsReconnecting(true);
-      setLastDisconnectedAt(Date.now());
-    }
-  }, []);
-
-  const handleConnectError = useCallback((err) => {
-    console.warn("Socket connect_error:", err?.message || err);
-    setIsConnected(false);
-    setIsReconnecting(true);
-  }, []);
+  const previousStatusRef = useRef("disconnected");
 
   useEffect(() => {
-    const socket = socketRef.current;
+    previousStatusRef.current = status;
+  }, [status]);
 
-    if (!socket) return;
+  useEffect(() => {
+    const socket = io(import.meta.env.VITE_API_URL, {
+      withCredentials: true,
+      autoConnect: false,
+      transports: ["websocket"],
+      timeout: 10000,
 
-    socket.on("connect", handleConnect);
-    socket.on("disconnect", handleDisconnect);
-    socket.on("connect_error", handleConnectError);
+      reconnection: true,
+      reconnectionAttempts: 20,
+      reconnectionDelay: 1000,
+      reconnectionDelayMax: 30000,
+      randomizationFactor: 0.5,
+    });
+
+    socketRef.current = socket;
+
+    const onConnect = () => {
+      const wasReconnecting =
+        previousStatusRef.current === "reconnecting" ||
+        previousStatusRef.current === "failed";
+
+      clearTimeout(disconnectPopupTimerRef.current);
+
+      setShowDisconnectPopup(false);
+
+      setStatus("connected");
+      setReconnectAttempts(0);
+
+      if (wasReconnecting) {
+        setShowReconnectSuccessPopup(true);
+
+        clearTimeout(reconnectSuccessTimerRef.current);
+
+        reconnectSuccessTimerRef.current = setTimeout(() => {
+          setShowReconnectSuccessPopup(false);
+        }, 4000);
+      }
+    };
+
+    const onDisconnect = (reason) => {
+      setLastDisconnectedAt(Date.now());
+
+      if (manuallyDisconnected.current) {
+        setStatus("disconnected");
+        setShowDisconnectPopup(false);
+        return;
+      }
+
+      switch (reason) {
+        case "io client disconnect":
+          setStatus("disconnected");
+          setShowDisconnectPopup(false);
+          break;
+
+        default:
+          setStatus("reconnecting");
+
+          clearTimeout(disconnectPopupTimerRef.current);
+
+          disconnectPopupTimerRef.current = setTimeout(() => {
+            setShowDisconnectPopup(true);
+          }, 3000);
+
+          break;
+      }
+    };
+
+    const onConnectError = (err) => {
+      console.warn(
+        "Socket connect_error:",
+        err?.message || err
+      );
+
+      if (!navigator.onLine) {
+        setStatus("disconnected");
+        return;
+      }
+
+      setStatus("reconnecting");
+    };
+
+    const onReconnectAttempt = (attempt) => {
+      setReconnectAttempts(attempt);
+      setStatus("reconnecting");
+    };
+
+    const onReconnectFailed = () => {
+      setStatus("failed");
+    };
+
+    const onOffline = () => {
+      setStatus("reconnecting");
+
+      clearTimeout(disconnectPopupTimerRef.current);
+
+      disconnectPopupTimerRef.current = setTimeout(() => {
+        setShowDisconnectPopup(true);
+      }, 3000);
+    };
+
+    const onOnline = () => {
+      const currentSocket = socketRef.current;
+
+      if (
+        currentSocket &&
+        !currentSocket.connected &&
+        !manuallyDisconnected.current
+      ) {
+        setStatus("connecting");
+        currentSocket.connect();
+      }
+    };
+
+    socket.on("connect", onConnect);
+    socket.on("disconnect", onDisconnect);
+    socket.on("connect_error", onConnectError);
+
+    socket.io.on(
+      "reconnect_attempt",
+      onReconnectAttempt
+    );
+
+    socket.io.on(
+      "reconnect_failed",
+      onReconnectFailed
+    );
+
+    window.addEventListener("offline", onOffline);
+    window.addEventListener("online", onOnline);
 
     return () => {
-      socket.off("connect", handleConnect);
-      socket.off("disconnect", handleDisconnect);
-      socket.off("connect_error", handleConnectError);
+      clearTimeout(disconnectPopupTimerRef.current);
+      clearTimeout(reconnectSuccessTimerRef.current);
+
+      socket.off("connect", onConnect);
+      socket.off("disconnect", onDisconnect);
+      socket.off("connect_error", onConnectError);
+
+      socket.io.off(
+        "reconnect_attempt",
+        onReconnectAttempt
+      );
+
+      socket.io.off(
+        "reconnect_failed",
+        onReconnectFailed
+      );
+
+      window.removeEventListener(
+        "offline",
+        onOffline
+      );
+
+      window.removeEventListener(
+        "online",
+        onOnline
+      );
 
       socket.disconnect();
-      setIsConnected(false);
-      setIsReconnecting(false);
+      socketRef.current = null;
     };
-  }, [handleConnect, handleDisconnect, handleConnectError]);
+  }, []);
 
   const connectSocket = useCallback(() => {
     const socket = socketRef.current;
 
     if (!socket) return;
 
+    manuallyDisconnected.current = false;
+
     if (!socket.connected) {
+      setStatus("connecting");
       socket.connect();
     }
   }, []);
@@ -73,21 +211,34 @@ export const SocketProvider = ({ children }) => {
 
     if (!socket) return;
 
-    if (socket.connected) {
-      socket.disconnect();
-    }
+    manuallyDisconnected.current = true;
 
-    setIsConnected(false);
-    setIsReconnecting(false);
+    clearTimeout(disconnectPopupTimerRef.current);
+    clearTimeout(reconnectSuccessTimerRef.current);
+
+    setShowDisconnectPopup(false);
+    setShowReconnectSuccessPopup(false);
+
+    setStatus("disconnected");
+    setReconnectAttempts(0);
+
+    socket.disconnect();
   }, []);
 
   return (
     <SocketContext.Provider
       value={{
         socketRef,
-        isConnected,
-        isReconnecting,
+        status,
+        isConnected:
+          status === "connected",
+        isReconnecting:
+          status === "reconnecting" ||
+          status === "connecting",
+        reconnectAttempts,
         lastDisconnectedAt,
+        showDisconnectPopup,
+        showReconnectSuccessPopup,
         connectSocket,
         disconnectSocket,
       }}

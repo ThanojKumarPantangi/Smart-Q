@@ -1,8 +1,12 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
+
+const LOCATION_REFRESH_INTERVAL = 3 * 60 * 1000; // 3 minutes
+const LOCATION_CACHE_VALIDITY = 5 * 60 * 1000; // 5 minutes
 
 export default function useLocationPermission() {
   const [location, setLocation] = useState(() => {
     const saved = localStorage.getItem("userLocation");
+
     if (saved) {
       try {
         return JSON.parse(saved);
@@ -10,11 +14,14 @@ export default function useLocationPermission() {
         return null;
       }
     }
+
     return null;
   });
 
-  const [isAllowed, setIsAllowed] = useState(null); // null = prompt
+  const [isAllowed, setIsAllowed] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
+
+  const locationRequestRef = useRef(false);
 
   const checkPermissionState = async () => {
     if (!navigator.permissions) return "unknown";
@@ -23,15 +30,23 @@ export default function useLocationPermission() {
       const result = await navigator.permissions.query({
         name: "geolocation",
       });
-      return result.state; // granted | prompt | denied
+
+      return result.state;
     } catch {
       return "unknown";
     }
   };
 
-  const requestLocation = () => {
+  const requestLocation = useCallback(() => {
+    if (locationRequestRef.current) {
+      return Promise.resolve(false);
+    }
+
+    locationRequestRef.current = true;
+
     return new Promise((resolve) => {
       if (!navigator.geolocation) {
+        locationRequestRef.current = false;
         setIsAllowed(false);
         resolve(false);
         return;
@@ -47,49 +62,87 @@ export default function useLocationPermission() {
 
           setLocation(newLocation);
           setIsAllowed(true);
-          localStorage.setItem("userLocation", JSON.stringify(newLocation));
 
+          localStorage.setItem(
+            "userLocation",
+            JSON.stringify(newLocation)
+          );
+
+          locationRequestRef.current = false;
           resolve(true);
         },
         (error) => {
-          if (error.code === 1) {
-            setIsAllowed(false); // denied
+          if (error.code === error.PERMISSION_DENIED) {
+            setIsAllowed(false);
           }
+
+          locationRequestRef.current = false;
           resolve(false);
         },
         {
           enableHighAccuracy: true,
           timeout: 10000,
+          maximumAge: 0,
         }
       );
     });
-  };
+  }, []);
 
-  // Initial permission check
+  const refreshIfStale = useCallback(async () => {
+    const saved = localStorage.getItem("userLocation");
+
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+
+        const age = Date.now() - parsed.timestamp;
+
+        if (age < LOCATION_REFRESH_INTERVAL) {
+          return;
+        }
+      } catch {
+        // ignore corrupted cache
+      }
+    }
+
+    await requestLocation();
+  }, [requestLocation]);
+
+  // Initial permission + location loading
   useEffect(() => {
-    let isMounted = true;
+    let mounted = true;
 
     const init = async () => {
-      const state = await checkPermissionState();
-      if (!isMounted) return;
+      const permissionState = await checkPermissionState();
 
-      if (state === "granted") {
+      if (!mounted) return;
+
+      if (permissionState === "granted") {
         setIsAllowed(true);
 
-        // use cached location if fresh
-        if (
-          location &&
-          Date.now() - location.timestamp < 5 * 60 * 1000
-        ) {
-          setIsLoading(false);
-          return;
+        const saved = localStorage.getItem("userLocation");
+
+        if (saved) {
+          try {
+            const parsed = JSON.parse(saved);
+
+            const age = Date.now() - parsed.timestamp;
+
+            if (age < LOCATION_CACHE_VALIDITY) {
+              setLocation(parsed);
+              setIsLoading(false);
+              return;
+            }
+          } catch {
+            // ignore invalid cache
+          }
         }
 
         await requestLocation();
-      } else if (state === "denied") {
+      } else if (permissionState === "denied") {
         setIsAllowed(false);
       } else {
-        setIsAllowed(null); // prompt
+        setIsAllowed(null);
       }
 
       setIsLoading(false);
@@ -98,25 +151,60 @@ export default function useLocationPermission() {
     init();
 
     return () => {
-      isMounted = false;
+      mounted = false;
     };
-  }, []);
+  }, [requestLocation]);
 
-  // AUTO REFRESH 
+  // Refresh every 3 minutes
   useEffect(() => {
     if (isAllowed !== true) return;
 
-    const interval = setInterval(async() => {
-      await requestLocation();
-    }, 3 * 60 * 1000);
+    const intervalId = setInterval(() => {
+      refreshIfStale();
+    }, LOCATION_REFRESH_INTERVAL);
 
-    return () => clearInterval(interval);
-  }, [isAllowed]);
+    return () => clearInterval(intervalId);
+  }, [isAllowed, refreshIfStale]);
+
+  // Refresh when user returns to app
+  useEffect(() => {
+    if (isAllowed !== true) return;
+
+    const handleVisibilityChange = () => {
+      if (!document.hidden) {
+        refreshIfStale();
+      }
+    };
+
+    const handleFocus = () => {
+      refreshIfStale();
+    };
+
+    document.addEventListener(
+      "visibilitychange",
+      handleVisibilityChange
+    );
+
+    window.addEventListener("focus", handleFocus);
+
+    return () => {
+      document.removeEventListener(
+        "visibilitychange",
+        handleVisibilityChange
+      );
+
+      window.removeEventListener(
+        "focus",
+        handleFocus
+      );
+    };
+  }, [isAllowed, refreshIfStale]);
 
   return {
     location,
-    isAllowed, // true | false | null
+    isAllowed,
     isLoading,
     requestLocation,
+    refreshIfStale,
   };
 }

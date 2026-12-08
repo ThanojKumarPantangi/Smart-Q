@@ -50,12 +50,13 @@ import AdminDashboard from "./pages/admin/Dashboard";
 import DoctorManagement from "./pages/admin/Doctors";
 import DepartmentManagement from "./pages/admin/Departments";
 import QueueMonitor from "./pages/admin/QueueMonitor";
-import AdminPatientQrScanner from "./pages/admin/AdminPatientQrScanner.jsx";
 import AdminInbox from "./pages/admin/AdminInbox.jsx";
 import AdminResetMfa from "./pages/admin/AdminResetMfa.jsx";
 import AnalyticsDashboard from "./pages/admin/AnalyticsDashboard";
 import AdminMessagingPanel from "./pages/admin/AdminMessagingPanel.jsx";
 import Medicine from "./pages/admin/Medicine.jsx";
+import PharmacyDashboard from "./pages/admin/PharmacyDashboard.jsx";
+import InventoryManagement from "./pages/admin/InventoryManagement.jsx";
 
 import Loader from "./components/animation/Loader";
 import Logout from "./components/button/Logoutbutton.jsx";
@@ -105,6 +106,7 @@ function App() {
                     <Route path="profile" element={<PatientProfile />} />
                     <Route path="change-password" element={<ChangePasswordUI />} />
                     <Route path="inbox" element={<UserInbox />} />
+                    <Route path="pharmacy" element={<PharmacyDashboard />} />
 
                     {/* MUSIC */}
                     <Route path="music/home" element={<Home />} />
@@ -137,13 +139,14 @@ function App() {
                     <Route path="doctors" element={<DoctorManagement />} />
                     <Route path="departments" element={<DepartmentManagement />} />
                     <Route path="queue-monitor" element={<QueueMonitor />} />
-                    <Route path="qr-scanner" element={<AdminPatientQrScanner />} />
                     <Route path="medicine" element={<Medicine/>}/>
                     <Route path="analytics" element={<AnalyticsDashboard />} />
                     <Route path="settings" element={<ChangePasswordUI />} />
                     <Route path="messaging" element={<AdminMessagingPanel />} />
                     <Route path="inbox" element={<AdminInbox />} />
                     <Route path="reset-mfa" element={<AdminResetMfa />} />
+                    <Route path="pharmacy" element={<PharmacyDashboard />} />
+                    <Route path="inventory" element={<InventoryManagement />} />
                   </Route>
                 </Route>
               </Route>

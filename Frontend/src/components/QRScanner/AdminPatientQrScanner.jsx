@@ -11,7 +11,7 @@ import {
 } from "lucide-react";
 import QrScanner from "qr-scanner";
 
-import { verifyPatientQrApi } from "../../api/admin.api";
+import { verifyPatientQrApi } from "../../api/admin.api.js";
 import { showToast } from "../../utils/toastBus.js";
 
 const BEEP_COOLDOWN_MS = 900;
