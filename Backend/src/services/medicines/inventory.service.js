@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
-import Inventory from "../../models/inventory.model.js";
-import StockTransaction from "../../models/stockTransaction.model.js";
+import Inventory from "../../models/medicines/inventory.model.js";
+import StockTransaction from "../../models/medicines/stockTransaction.model.js";
 
 const INCREASE_TYPES = ["PURCHASE", "RETURN"];
 const DECREASE_TYPES = ["SALE", "EXPIRED", "DAMAGED"];

@@ -1,4 +1,4 @@
-import Device from "../../models/device.model.js";
+import Device from "../../models/auth/device.model.js";
 
 export const updateDeviceRecord = async (
   user,
@@ -15,7 +15,7 @@ export const updateDeviceRecord = async (
 
   /*
     Case 1: Exact trusted device match
-    → normal update
+    â†’ normal update
   */
   if (existingDevice) {
     existingDevice.lastIp = cleanIp;
@@ -28,7 +28,7 @@ export const updateDeviceRecord = async (
 
   /*
     Case 2: Similar device exists and is NOT trusted
-    → safe to reuse + bind new device identity
+    â†’ safe to reuse + bind new device identity
   */
   if (similarDevice && !similarDevice.isTrusted) {
     similarDevice.lastIp = cleanIp;
@@ -45,8 +45,8 @@ export const updateDeviceRecord = async (
   /*
     Case 3: Same deviceId exists
     but deviceSecret is missing / invalid
-    → do NOT create duplicate
-    → force re-verification
+    â†’ do NOT create duplicate
+    â†’ force re-verification
   */
 
   if (sameDeviceIdRecord) {
@@ -70,7 +70,7 @@ export const updateDeviceRecord = async (
   /*
     Case 4:
     Completely new device
-    → create fresh record
+    â†’ create fresh record
   */
   await Device.create({
     user: user._id,

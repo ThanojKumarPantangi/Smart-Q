@@ -4,7 +4,7 @@ import IORedis from "ioredis";
 import jwt from "jsonwebtoken";
 import cookie from "cookie";
 
-import Session from "../models/session.model.js";
+import Session from "../models/auth/session.model.js";
 
 let io;
 

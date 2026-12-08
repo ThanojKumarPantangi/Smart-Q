@@ -3,7 +3,7 @@ import {
   getPatientVisitsService,
 } from "../../services/visit/visit.service.js";
 
-import Visit from "../../models/visit.model.js";
+import Visit from "../../models/visit/visit.model.js";
 
 export const createVisitController = async (req, res) => {
   try {
@@ -42,7 +42,7 @@ export const getPatientVisitsController = async (req, res) => {
 
     let patientId;
 
-    // Doctor/Admin → patientId comes from params
+    // Doctor/Admin â†’ patientId comes from params
     if (role === "DOCTOR" || role === "ADMIN") {
       patientId = req.params.patientId;
 
@@ -67,7 +67,7 @@ export const getPatientVisitsController = async (req, res) => {
       }
     }
 
-    // Patient → patientId comes from JWT
+    // Patient â†’ patientId comes from JWT
     if (role === "PATIENT") {
       patientId = userId;
     }

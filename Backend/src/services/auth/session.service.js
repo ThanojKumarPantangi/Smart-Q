@@ -1,5 +1,5 @@
-import Session from "../../models/session.model.js";
-import RefreshToken from "../../models/refreshToken.model.js";
+import Session from "../../models/auth/session.model.js";
+import RefreshToken from "../../models/auth/refreshToken.model.js";
 import { forceLogoutSession } from "../../sockets/forceLogout.js";
 
 /* =========================================================

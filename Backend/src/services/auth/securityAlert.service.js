@@ -1,4 +1,4 @@
-import SecurityEvent from "../../models/securityEvent.model.js";
+import SecurityEvent from "../../models/auth/securityEvent.model.js";
 import { sendEmail } from "../../utils/sendEmail.js";
 import { securityAlertTemplate } from "../../emailTemplates/securityAlertTemplate.js";
 
@@ -65,7 +65,7 @@ export const sendSecurityEmail = async ({
     to: user.email,
     subject:
       riskLevel === "High"
-        ? "⚠️ Urgent Security Alert"
+        ? "âš ï¸ Urgent Security Alert"
         : "Security Alert",
     html,
   });

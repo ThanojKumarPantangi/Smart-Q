@@ -1,8 +1,8 @@
-import Session from "../../models/session.model.js"; 
+import Session from "../../models/auth/session.model.js"; 
 import {revokeAllUserSessions,revokeUserSessionById} from "../../services/auth/session.service.js"
-import userSecurityModel from "../../models/userSecurity.model.js";
-import SecurityEvent from "../../models/securityEvent.model.js";
-import Device from "../../models/device.model.js";
+import userSecurityModel from "../../models/auth/userSecurity.model.js";
+import SecurityEvent from "../../models/auth/securityEvent.model.js";
+import Device from "../../models/auth/device.model.js";
 import mongoose from "mongoose";
 /**
  * GET all active sessions for logged-in patient
@@ -27,7 +27,7 @@ export const getMyActiveSessions = async (req, res) => {
       ),
     ]);
 
-    //map session → device
+    //map session â†’ device
     const sessionsWithTrust = sessions.map((session) => {
       const device = devices.find(
         (d) => d.deviceId === session.deviceId
@@ -218,9 +218,9 @@ export const getTrustedDeviceInfo = async (req, res) => {
 
     /*
       Trusted device limits
-      PATIENT → 3
-      DOCTOR → 2
-      ADMIN → 1
+      PATIENT â†’ 3
+      DOCTOR â†’ 2
+      ADMIN â†’ 1
     */
 
     let maxTrustedDevices = 3;

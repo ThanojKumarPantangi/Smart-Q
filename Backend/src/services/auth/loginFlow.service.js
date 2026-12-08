@@ -1,4 +1,4 @@
-import Device from "../../models/device.model.js";
+import Device from "../../models/auth/device.model.js";
 import redis from "../../config/redisClient.js";
 import { getLocationFromIp } from "../../utils/geo.util.js";
 import bcrypt from "bcrypt";
@@ -45,7 +45,7 @@ export const evaluateLoginRisk = async ({
 
   /*
     Same deviceId exists but secret missing / invalid
-    → known device but trust proof failed
+    â†’ known device but trust proof failed
   */
   if (!existingDevice && deviceId) {
     sameDeviceIdRecord = await Device.findOne({
@@ -72,7 +72,7 @@ export const evaluateLoginRisk = async ({
 
       Prevents:
       incognito login
-      → replacing old trusted device
+      â†’ replacing old trusted device
     */
     if (similarDevice?.isTrusted) {
       similarDevice = null;
@@ -85,7 +85,7 @@ export const evaluateLoginRisk = async ({
   /*
     CASE 1:
     Exact trusted device match
-    → lowest risk path
+    â†’ lowest risk path
   */
   if (existingDevice) {
     const lastUsed = new Date(existingDevice.lastUsedAt);

@@ -1,7 +1,7 @@
 import bcrypt from "bcrypt";
-import User from "../../models/user.model.js";
-import UserSecurity from "../../models/userSecurity.model.js";
-import Device from "../../models/device.model.js";
+import User from "../../models/user/user.model.js";
+import UserSecurity from "../../models/auth/userSecurity.model.js";
+import Device from "../../models/auth/device.model.js";
 import { handlePasswordFailure, resetFailedAttempts } from "./loginFlow.service.js";
 import { evaluateLoginRisk } from "./loginFlow.service.js";
 import { handleMfaFlow } from "./mfa.service.js";
@@ -248,9 +248,9 @@ export const trustDeviceService = async (
 
   /*
     Trusted device limits
-    PATIENT → 3
-    DOCTOR → 2
-    ADMIN → 1
+    PATIENT â†’ 3
+    DOCTOR â†’ 2
+    ADMIN â†’ 1
   */
 
   let maxTrustedDevices = 3;

@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import Department from "../models/department.model.js"; 
+import Department from "../models/department/department.model.js"; 
 
 const departments = [
   { name: "General Medicine", slotDurationMinutes: 10, consultationFee: 300, maxCounters: 2, isOpen: true },
@@ -28,17 +28,17 @@ const departments = [
 const seedDepartments = async () => {
   try {
     await mongoose.connect(process.env.MONGO_URI);
-    console.log("✅ MongoDB Connected");
+    console.log("âœ… MongoDB Connected");
 
     await Department.deleteMany({});
-    console.log("🗑️ Old departments removed");
+    console.log("ðŸ—‘ï¸ Old departments removed");
 
     await Department.insertMany(departments);
-    console.log("✅ Departments inserted successfully");
+    console.log("âœ… Departments inserted successfully");
 
     process.exit(0);
   } catch (error) {
-    console.error("❌ Seeding failed:", error);
+    console.error("âŒ Seeding failed:", error);
     process.exit(1);
   }
 };

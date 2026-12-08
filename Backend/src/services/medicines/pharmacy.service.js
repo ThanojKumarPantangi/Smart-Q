@@ -1,13 +1,13 @@
 import crypto from "crypto";
 import QRCode from "qrcode";
 
-import Visit from "../../models/visit.model.js";
+import Visit from "../../models/visit/visit.model.js";
 import redis from "../../config/redisClient.js";
 
 import mongoose from "mongoose";
-import Inventory from "../../models/inventory.model.js";
-import StockTransaction from "../../models/stockTransaction.model.js";
-import PharmacyOrder from "../../models/pharmacyOrder.model.js";
+import Inventory from "../../models/medicines/inventory.model.js";
+import StockTransaction from "../../models/medicines/stockTransaction.model.js";
+import PharmacyOrder from "../../models/medicines/pharmacyOrder.model.js";
 
 
 const TOKEN_TTL = 60 * 5; // 5 minutes

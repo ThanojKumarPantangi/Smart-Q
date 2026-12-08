@@ -1,10 +1,10 @@
 import { verifyMfaService } from "../../services/auth/mfa.service.js";
 import speakeasy from "speakeasy";
 import QRCode from "qrcode";
-import User from "../../models/user.model.js";
-import UserSecurity from "../../models/userSecurity.model.js";
-import Session from "../../models/session.model.js";
-import RefreshToken from "../../models/refreshToken.model.js";
+import User from "../../models/user/user.model.js";
+import UserSecurity from "../../models/auth/userSecurity.model.js";
+import Session from "../../models/auth/session.model.js";
+import RefreshToken from "../../models/auth/refreshToken.model.js";
 import jwt from "jsonwebtoken";
 import bcrypt from "bcryptjs";
 import mongoose from "mongoose";
@@ -97,7 +97,7 @@ export const setupMfaController = async (req, res) => {
       return res.status(400).json({ message: "MFA already enabled" });
     }
 
-    // If setup already started → return same QR
+    // If setup already started â†’ return same QR
     if (security.mfaTempSecret) {
       const otpauthUrl = speakeasy.otpauthURL({
         secret: security.mfaTempSecret,

@@ -1,4 +1,4 @@
-import RefreshToken from "../../models/refreshToken.model.js";
+import RefreshToken from "../../models/auth/refreshToken.model.js";
 import { v4 as uuidv4 } from "uuid";
 import crypto from "crypto";
 import {

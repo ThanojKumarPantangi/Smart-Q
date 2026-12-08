@@ -1,4 +1,4 @@
-import Department from "../../models/department.model.js";
+import Department from "../../models/department/department.model.js";
 
 export const getAllDepartments = async (req, res) => {
   try {

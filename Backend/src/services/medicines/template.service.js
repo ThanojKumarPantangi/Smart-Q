@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import PrescriptionTemplate from "../../models/prescriptionTemplate.model.js";
+import PrescriptionTemplate from "../../models/medicines/prescriptionTemplate.model.js";
 
 /* ---------------- Create Template ---------------- */
 

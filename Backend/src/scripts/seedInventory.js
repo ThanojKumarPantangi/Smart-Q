@@ -1,8 +1,8 @@
 import mongoose from "mongoose";
 
-import Medicine from "../models/medicine.model.js";
-import Inventory from "../models/inventory.model.js";
-import StockTransaction from "../models/stockTransaction.model.js";
+import Medicine from "../models/medicines/medicine.model.js";
+import Inventory from "../models/medicines/inventory.model.js";
+import StockTransaction from "../models/medicines/stockTransaction.model.js";
 
 function random(min, max) {
   return Math.floor(
@@ -45,7 +45,7 @@ async function seedInventory() {
     );
 
     console.log(
-      "✅ Connected to MongoDB"
+      "âœ… Connected to MongoDB"
     );
 
     await Inventory.deleteMany({});
@@ -54,7 +54,7 @@ async function seedInventory() {
     );
 
     console.log(
-      "🗑️ Existing inventory deleted"
+      "ðŸ—‘ï¸ Existing inventory deleted"
     );
 
     const medicines =
@@ -173,26 +173,26 @@ async function seedInventory() {
     );
 
     console.log(
-      `✅ Inserted ${inventoryDocs.length} inventory batches`
+      `âœ… Inserted ${inventoryDocs.length} inventory batches`
     );
 
     console.log(
-      `✅ Inserted ${transactionDocs.length} stock transactions`
+      `âœ… Inserted ${transactionDocs.length} stock transactions`
     );
 
     console.log(
-      "🎉 Inventory seeding completed"
+      "ðŸŽ‰ Inventory seeding completed"
     );
   } catch (error) {
     console.error(
-      "❌ Seeding failed"
+      "âŒ Seeding failed"
     );
     console.error(error);
   } finally {
     await mongoose.disconnect();
 
     console.log(
-      "🔌 MongoDB disconnected"
+      "ðŸ”Œ MongoDB disconnected"
     );
   }
 }

@@ -1,9 +1,9 @@
 import crypto from "crypto";
 import bcrypt from "bcrypt";
-import LoginVerification from "../../models/LoginVerification.model.js";;
-import User from "../../models/user.model.js";
-import Device from "../../models/device.model.js";
-import UserSecurity from "../../models/userSecurity.model.js";
+import LoginVerification from "../../models/auth/LoginVerification.model.js";;
+import User from "../../models/user/user.model.js";
+import Device from "../../models/auth/device.model.js";
+import UserSecurity from "../../models/auth/userSecurity.model.js";
 import { createSession } from "../../services/auth/session.service.js";
 import { issueTokens } from "../../services/auth/token.service.js";
 import { sendEmail } from "../../utils/sendEmail.js";
@@ -445,7 +445,7 @@ export const checkLoginVerificationStatus = async (req, res) => {
     
           Prevents:
           incognito login
-          → replacing old trusted device
+          â†’ replacing old trusted device
         */
         if (similarDevice?.isTrusted) {
           similarDevice = null;

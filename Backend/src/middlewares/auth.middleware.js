@@ -1,6 +1,6 @@
 import jwt from "jsonwebtoken";
-import User from "../models/user.model.js";
-import Session from "../models/session.model.js";
+import User from "../models/user/user.model.js";
+import Session from "../models/auth/session.model.js";
 import { validateSession } from "../services/auth/session.service.js";
 
 const authMiddleware = async (req, res, next) => {

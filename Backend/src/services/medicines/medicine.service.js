@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import Medicine from "../../models/medicine.model.js";
+import Medicine from "../../models/medicines/medicine.model.js";
 
 /* ---------------- Create Medicine ---------------- */
 

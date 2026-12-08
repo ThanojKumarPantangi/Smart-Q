@@ -1,7 +1,7 @@
 import bcrypt from "bcrypt";
 import mongoose from "mongoose";
-import User from "../models/user.model.js";
-import UserSecurity from "../models/userSecurity.model.js";
+import User from "../models/user/user.model.js";
+import UserSecurity from "../models/auth/userSecurity.model.js";
 
 const BCRYPT_ROUNDS = parseInt(process.env.BCRYPT_ROUNDS || "12", 10);
 

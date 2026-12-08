@@ -1,5 +1,5 @@
 import mongoose from "mongoose";
-import Medicine from "../models/medicine.model.js";
+import Medicine from "../models/medicines/medicine.model.js";
 
 const GENERIC_MASTER = {
   "Analgesic / Antipyretic": [
@@ -129,11 +129,11 @@ async function seedMedicines() {
   try {
     await mongoose.connect(process.env.MONGO_URI);
 
-    console.log("✅ Connected to MongoDB");
+    console.log("âœ… Connected to MongoDB");
 
     // Delete all existing medicines
     const deleted = await Medicine.deleteMany({});
-    console.log(`🗑️ Deleted ${deleted.deletedCount} existing medicines`);
+    console.log(`ðŸ—‘ï¸ Deleted ${deleted.deletedCount} existing medicines`);
 
     const medicines = [];
 
@@ -151,14 +151,14 @@ async function seedMedicines() {
 
     await Medicine.insertMany(medicines);
 
-    console.log(`✅ Inserted ${medicines.length} medicines`);
-    console.log("🎉 Medicine seeding completed");
+    console.log(`âœ… Inserted ${medicines.length} medicines`);
+    console.log("ðŸŽ‰ Medicine seeding completed");
   } catch (error) {
-    console.error("❌ Seeding failed");
+    console.error("âŒ Seeding failed");
     console.error(error);
   } finally {
     await mongoose.disconnect();
-    console.log("🔌 MongoDB disconnected");
+    console.log("ðŸ”Œ MongoDB disconnected");
   }
 }
 

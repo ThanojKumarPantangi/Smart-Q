@@ -1,5 +1,5 @@
-import Token from "../../models/token.model.js";
-import Department from "../../models/department.model.js";
+import Token from "../../models/queue/token.model.js";
+import Department from "../../models/department/department.model.js";
 import redis from "../../config/redisClient.js";
 
 

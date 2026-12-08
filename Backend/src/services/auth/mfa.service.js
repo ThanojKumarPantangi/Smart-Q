@@ -4,9 +4,9 @@ import crypto from "crypto";
 import bcrypt from "bcrypt";
 import redis from "../../config/redisClient.js";
 import { v4 as uuidv4 } from "uuid";
-import User from "../../models/user.model.js";
-import UserSecurity from "../../models/userSecurity.model.js";
-import Device from "../../models/device.model.js";
+import User from "../../models/user/user.model.js";
+import UserSecurity from "../../models/auth/userSecurity.model.js";
+import Device from "../../models/auth/device.model.js";
 import { getLocationFromIp } from "../../utils/geo.util.js";
 import { createSession } from "./session.service.js";
 import { issueTokens } from "./token.service.js";
@@ -105,7 +105,7 @@ export const verifyMfaService = async (tempToken, code, req, res) => {
     throw new Error("Invalid MFA code");
   }
 
-  // SUCCESS → RESET MFA SECURITY STATE
+  // SUCCESS â†’ RESET MFA SECURITY STATE
   security.failedMfaAttempts = 0;
   security.mfaLockedUntil = undefined;
   security.mfaTempTokenId = undefined;
@@ -368,7 +368,7 @@ export const handleMfaFlow = async (
 
   /*
     MFA not configured yet
-    → setup required
+    â†’ setup required
   */
   if (!security.mfaEnabled) {
     return {

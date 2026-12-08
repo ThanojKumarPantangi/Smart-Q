@@ -1,10 +1,10 @@
 import cron from "node-cron";
 import redis from "../config/redisClient.js";
 
-import Session from "../models/session.model.js";
-import RefreshToken from "../models/refreshToken.model.js";
-import PasswordReset from "../models/passwordReset.model.js";
-import Device from "../models/device.model.js";
+import Session from "../models/auth/session.model.js";
+import RefreshToken from "../models/auth/refreshToken.model.js";
+import PasswordReset from "../models/auth/passwordReset.model.js";
+import Device from "../models/auth/device.model.js";
 
 export const startSecurityCleanupCron = () => {
   if (process.env.ENABLE_INTERNAL_CRON !== "true") {

@@ -1,6 +1,6 @@
 import mongoose from "mongoose";
-import Visit from "../../models/visit.model.js";
-import Token from "../../models/token.model.js";
+import Visit from "../../models/visit/visit.model.js";
+import Token from "../../models/queue/token.model.js";
 
 export const createVisit = async ({
   tokenId,

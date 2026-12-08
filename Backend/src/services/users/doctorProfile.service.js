@@ -1,6 +1,6 @@
-import DoctorProfile from "../../models/doctorProfile.model.js";
-import User from "../../models/user.model.js";
-import Token from "../../models/token.model.js";
+import DoctorProfile from "../../models/user/doctorProfile.model.js";
+import User from "../../models/user/user.model.js";
+import Token from "../../models/queue/token.model.js";
 
 export const fetchDoctorProfileByUserId = async (userId) => {
   // Ensure user exists
@@ -116,7 +116,7 @@ export const updateDoctorProfileByRole = async ({
   // Find profile
   let profile = await DoctorProfile.findOne({ user: targetUserId });
 
-  //  CREATE → ADMIN ONLY
+  //  CREATE â†’ ADMIN ONLY
   if (!profile) {
     if (actor.role !== "ADMIN") {
       throw new Error("Only admin can create doctor profile");

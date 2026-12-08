@@ -1,5 +1,5 @@
-import User from "../../models/user.model.js";
-import Department from "../../models/department.model.js";
+import User from "../../models/user/user.model.js";
+import Department from "../../models/department/department.model.js";
 import {createToken,
   getNextToken,
   skipCurrentTokenByDoctor,

@@ -1,13 +1,13 @@
 import mongoose from "mongoose";
-import Token from "../../models/token.model.js";
-import Department from "../../models/department.model.js";
-import User from "../../models/user.model.js";
-import Visit from "../../models/visit.model.js";
+import Token from "../../models/queue/token.model.js";
+import Department from "../../models/department/department.model.js";
+import User from "../../models/user/user.model.js";
+import Visit from "../../models/visit/visit.model.js";
 import { getIO } from "../../sockets/index.js";
 
 import { calculateWaitingTime } from "../../utils/waitingTime.util.js";
 import { getStartOfISTDay } from "../../utils/formatISTTime.util.js";
-import DoctorProfile from "../../models/doctorProfile.model.js";
+import DoctorProfile from "../../models/user/doctorProfile.model.js";
 
 import redis from "../../config/redisClient.js";
 import { getQueueKey, getScore } from "../../redis/queue.redis.js";
@@ -255,7 +255,7 @@ export const getNextToken = async (departmentId, doctorId) => {
   }
 
   /* =========================================
-     UPDATE TOKEN → CALLED
+     UPDATE TOKEN â†’ CALLED
   ========================================= */
 
   const nextToken =
@@ -537,7 +537,7 @@ export const getPatientActiveToken = async (patientId) => {
 
   if (!token) return null;
 
-  // If not waiting → no queue position
+  // If not waiting â†’ no queue position
   if (token.status !== "WAITING") {
     return {
       ...token,

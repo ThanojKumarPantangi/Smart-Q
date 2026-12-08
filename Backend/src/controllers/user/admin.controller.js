@@ -1,6 +1,6 @@
-import Department from "../../models/department.model.js";
-import User from "../../models/user.model.js";
-import Token from "../../models/token.model.js";
+import Department from "../../models/department/department.model.js";
+import User from "../../models/user/user.model.js";
+import Token from "../../models/queue/token.model.js";
 import { createAdminService } from "../../services/users/admin.service.js";
 import { verifyPatientQrSession } from "../../utils/patientQr.util.js";
 import {getStartOfISTDay} from "../../utils/formatISTTime.util.js"
@@ -492,7 +492,7 @@ export const getDepartmentsStatus = async (req, res) => {
 
     const result = await Promise.all(
       departments.map(async (dept) => {
-        // CLOSED department → no token queries
+        // CLOSED department â†’ no token queries
         if (!dept.isOpen) {
           return {
             _id: dept._id,
@@ -506,7 +506,7 @@ export const getDepartmentsStatus = async (req, res) => {
           };
         }
 
-        // OPEN department → fetch token info
+        // OPEN department â†’ fetch token info
         const [currentToken, waitingCount] = await Promise.all([
           Token.findOne({
             department: dept._id,
