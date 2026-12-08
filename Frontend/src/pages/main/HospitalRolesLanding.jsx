@@ -18,7 +18,6 @@ import {
   Search,
   Wifi,
   MessageSquareWarning,
-  Megaphone,
   Fingerprint,
   MonitorSmartphone,
 } from "lucide-react";
@@ -119,11 +118,6 @@ const rolesData = [
         icon: ShieldCheck,
         title: "System Controls",
         desc: "Configure departments, roles and permissions.",
-      },
-      {
-        icon: Bell,
-        title: "Announcements",
-        desc: "Broadcast important messages to staff or departments.",
       },
       {
         icon: Lock,
@@ -495,11 +489,6 @@ export default function HospitalRolesLanding() {
               icon: Wifi,
               title: "Live Queue via WebSockets",
               desc: "Instant token updates with real-time sync across reception, doctors, and patient displays.",
-            },
-            {
-              icon: Megaphone,
-              title: "Live Announcements",
-              desc: "Broadcast global or department-specific announcements instantly.",
             },
             {
               icon: MessageSquareWarning,
