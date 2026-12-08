@@ -6,14 +6,12 @@ import {
   QrCode,
   User,
   Search,
-  Video,
   Phone,
   CheckCircle2,
   X,
   ShieldCheck,
   AlertTriangle,
   Sparkles,
-  Building,
   ScanLine,
   Activity,
   Clock,
@@ -46,10 +44,6 @@ const AdminCreateTokenModal = ({
   priority,
   setPriority,
 
-  // consulation
-  consultationType,
-  setConsultationType,
-
   // preview
   expectedTokenNumber,
   previewLoading,
@@ -72,12 +66,10 @@ const AdminCreateTokenModal = ({
   const stepReadyDept = Boolean(departmentId);
   const stepReadyDate = Boolean(appointmentDate);
   const stepReadyPriority = Boolean(priority);
-  const stepReadyConsultation = Boolean(consultationType);
 
   const canConfirm =
   stepReadyDept &&
   stepReadyDate &&
-  stepReadyConsultation &&
   stepReadyPriority;
 
   const selectedDepartment = useMemo(() => {
@@ -86,7 +78,6 @@ const AdminCreateTokenModal = ({
 
   // ---------------- Auto Scroll Refs & Helper ----------------
   const deptSectionRef = useRef(null);
-  const consultationSectionRef = useRef(null);
   const dateSectionRef = useRef(null);
   const prioritySectionRef = useRef(null);
 
@@ -116,7 +107,6 @@ const AdminCreateTokenModal = ({
       departmentId,
       appointmentDate,
       priority,
-      consultationType,
     });
   };
 
@@ -235,8 +225,6 @@ const AdminCreateTokenModal = ({
                 <StatusPill active={stepReadyPatient} icon={<User size={13} />} label="Patient" />
                 <div className="w-4 h-[2px] bg-gray-200 dark:bg-gray-700 rounded-full" />
                 <StatusPill active={stepReadyDept} icon={<Stethoscope size={13} />} label="Dept" />
-                <div className="w-4 h-[2px] bg-gray-200 dark:bg-gray-700 rounded-full" />
-                <StatusPill active={stepReadyConsultation} icon={<Stethoscope size={13} />} label="Cons" />
                 <div className="w-4 h-[2px] bg-gray-200 dark:bg-gray-700 rounded-full" />
                 <StatusPill active={stepReadyDate} icon={<Clock size={13} />} label="Date" />
                 <div className="w-4 h-[2px] bg-gray-200 dark:bg-gray-700 rounded-full" />
@@ -433,7 +421,7 @@ const AdminCreateTokenModal = ({
                         whileTap="tap"
                         onClick={() => {
                           setDepartmentId(dept._id);
-                          scrollToRef(consultationSectionRef);
+                          scrollToRef(dateSectionRef);
                         }} 
                         className={`
                             relative overflow-hidden p-5 rounded-2xl border-2 text-left transition-all duration-300
@@ -480,99 +468,7 @@ const AdminCreateTokenModal = ({
               </motion.section>
 
 
-              {/* ---------------- SECTION 3: Consultation Type ---------------- */}
-              <motion.section
-                ref={consultationSectionRef}
-                variants={itemVariants}
-                className={`relative group ${
-                  !stepReadyDate
-                    ? "opacity-40 grayscale blur-[1px] pointer-events-none select-none transition-all duration-500"
-                    : "transition-all duration-500"
-                }`}
-              >
-                <div className="absolute -left-3 top-0 bottom-0 w-1 bg-gradient-to-b from-blue-500 to-transparent opacity-0 group-hover:opacity-100 transition-opacity rounded-full" />
-
-                <SectionHeader
-                  step="03"
-                  title="Consultation Type"
-                  subtitle="Choose whether the patient will visit physically or join remotely"
-                />
-
-                <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  
-                  {/* LOCAL */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setConsultationType("LOCAL");
-                      scrollToRef(dateSectionRef);
-                    }}
-                    className={`
-                      relative py-4 px-4 rounded-xl border-2 transition-all duration-200 flex items-center justify-center gap-2 group
-                      ${
-                        consultationType === "LOCAL"
-                          ? "bg-emerald-50 border-emerald-500 text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-400 shadow-md"
-                          : "bg-white dark:bg-[#131722] border-gray-100 dark:border-gray-800 text-gray-500 hover:border-emerald-300"
-                      }
-                    `}
-                  >
-                    <Building size={16} />
-                    <span className="text-xs font-black uppercase tracking-widest">
-                      Local Visit
-                    </span>
-
-                    {consultationType === "LOCAL" && (
-                      <motion.div
-                        layoutId="consult-dot"
-                        className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-emerald-500"
-                      />
-                    )}
-                  </button>
-
-                  {/* REMOTE */}
-                  <button
-                    type="button"
-                    disabled
-                    onClick={() => {
-                      setConsultationType("REMOTE");
-                      scrollToRef(dateSectionRef);
-                    }}
-                    className={`
-                      relative py-4 px-4 rounded-xl border-2 transition-all duration-200 
-                      flex items-center justify-center gap-2
-                      cursor-not-allowed opacity-50 pointer-events-none
-
-                      ${
-                        consultationType === "REMOTE"
-                          ? "bg-indigo-50 border-indigo-500 text-indigo-700 dark:bg-indigo-950/20 dark:text-indigo-400 shadow-md"
-                          : "bg-white dark:bg-[#131722] border-gray-100 dark:border-gray-800 text-gray-500"
-                      }
-                    `}
-                  >
-                    <Video size={16} />
-
-                    <span className="text-xs font-black uppercase tracking-widest">
-                      Remote Call
-                    </span>
-
-                    {consultationType === "REMOTE" && (
-                      <motion.div
-                        layoutId="consult-dot"
-                        className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-indigo-500"
-                      />
-                    )}
-                  </button>
-                </div>
-
-                <div className="mt-3 flex items-center gap-2 text-xs text-gray-400 pl-1">
-                  <ShieldCheck size={14} className="text-blue-500" />
-                  <span>
-                    Remote consultation allows patients to join via video call.
-                  </span>
-                </div>
-              </motion.section>
-
-              {/* ---------------- SECTION 4: Date & Time ---------------- */}
+              {/* ---------------- SECTION 3: Date & Time ---------------- */}
               <motion.section 
                 ref={dateSectionRef}
                 variants={itemVariants} 
@@ -580,7 +476,7 @@ const AdminCreateTokenModal = ({
               >
                 <div className="absolute -left-3 top-0 bottom-0 w-1 bg-gradient-to-b from-pink-500 to-transparent opacity-0 group-hover:opacity-100 transition-opacity rounded-full" />
                 <SectionHeader 
-                    step="04" 
+                    step="03" 
                     title="Appointment Date" 
                     subtitle="Select a date to check availability"
                 />
@@ -677,7 +573,7 @@ const AdminCreateTokenModal = ({
               >
                 <div className="absolute -left-3 top-0 bottom-0 w-1 bg-gradient-to-b from-orange-500 to-transparent opacity-0 group-hover:opacity-100 transition-opacity rounded-full" />
                 <SectionHeader 
-                    step="05" 
+                    step="04" 
                     title="Priority Status" 
                     subtitle="Assign urgency level to this appointment"
                 />

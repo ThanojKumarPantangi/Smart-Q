@@ -1,6 +1,5 @@
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Video,
   Building,
   Bell,
   Timer,
@@ -16,7 +15,6 @@ export default function TokenHeroCard({
   isCalled,
   isNear,
   setShowCreateTokenModal,
-  onConsulationClick,
 }) {
   return (
     <motion.section
@@ -68,16 +66,10 @@ export default function TokenHeroCard({
 
               {/* CONSULTATION TYPE */}
               <div className="flex items-center gap-2 text-white/90 text-xs sm:text-sm font-bold uppercase tracking-wider">
-                {token?.consultationType === "REMOTE" ? (
-                  <Video size={16} />
-                ) : (
-                  <Building size={16} />
-                )}
+                <Building size={16} />
 
                 <span className="truncate">
-                  {token?.consultationType === "REMOTE"
-                    ? "Video Consultation"
-                    : "In-Hospital Visit"}
+                  In-Hospital Visit
                 </span>
               </div>
 
@@ -120,11 +112,7 @@ export default function TokenHeroCard({
                 "
                 >
                   {isCalled ? (
-                    token?.consultationType === "REMOTE" ? (
-                      "Doctor is ready. Please join the video call."
-                    ) : (
-                      "It’s your turn. Please proceed to the consultation room."
-                    )
+                    "It’s your turn. Please proceed to the consultation room."
                   ) : token?.minMinutes === undefined ||
                     token?.maxMinutes === undefined ? (
                     "Please wait. You will receive updates shortly."
@@ -257,25 +245,6 @@ export default function TokenHeroCard({
                   <button className="flex items-center gap-2 px-4 sm:px-5 py-3 bg-white text-slate-900 rounded-xl text-xs font-bold hover:bg-teal-50 transition-all active:scale-95">
                     <QrCode size={15} />
                     QR
-                  </button>
-
-                  <button
-                    onClick={onConsulationClick}
-                    disabled={
-                      !isCalled ||
-                      token?.consultationType !== "REMOTE"
-                    }
-                    className={`
-                      p-3 rounded-xl text-white transition-all active:scale-95
-                      ${
-                        !isCalled ||
-                        token?.consultationType !== "REMOTE"
-                          ? "bg-white/5 opacity-40 cursor-not-allowed pointer-events-none"
-                          : "bg-white/10 hover:bg-white/20"
-                      }
-                    `}
-                  >
-                    <Video size={18} />
                   </button>
                 </div>
               </div>

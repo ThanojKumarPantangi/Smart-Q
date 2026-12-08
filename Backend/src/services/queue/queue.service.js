@@ -59,7 +59,6 @@ export const createToken = async ({
   requestedPriority = "NORMAL",
   createdByRole,
   appointmentDate,
-  consultationType,
 }) => {
   const department = await Department.findById(departmentId);
   if (!department || !department.isOpen) {
@@ -139,7 +138,6 @@ export const createToken = async ({
       priority: finalPriority,
       priorityRank,
       appointmentDate: dayStart,
-      consultationType,
       createdByRole,
     });
 
@@ -348,8 +346,6 @@ export const getNextToken = async (departmentId, doctorId) => {
       doctorName: doctor.name,
       patientName:
         nextToken.patient?.name,
-      consultationType:
-        nextToken.consultationType,
     }
   );
 

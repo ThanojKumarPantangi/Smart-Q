@@ -12,9 +12,7 @@ import {
   Stethoscope,
   AlertTriangle,
   User,
-  ShieldCheck,
-  Video,
-  Building
+  ShieldCheck
 } from "lucide-react";
 import { formatDate } from '@/utils/formatDate.js';
 
@@ -32,19 +30,16 @@ const CreateTokenModal = ({
   today,
   priority,
   setPriority,
-  consultationType,
-  setConsultationType,
   creating,
   createToken,
 }) => {
   // ---------------- Logic State (Derived) ----------------
   const stepReadyDept = Boolean(departmentId);
   const stepReadyDate = Boolean(appointmentDate);
-  const stepReadyConsultation = Boolean(consultationType); // <- added
   const stepReadyPriority = Boolean(priority);
   
-  // In user flow, we need dept, date, consultation type, and priority to be ready
-  const canConfirm = stepReadyDept && stepReadyDate && stepReadyConsultation && stepReadyPriority;
+  // In user flow, we need dept, date, and priority to be ready
+  const canConfirm = stepReadyDept && stepReadyDate && stepReadyPriority;
 
   const selectedDepartment = useMemo(() => {
     return departments.find((d) => d._id === departmentId);
@@ -52,7 +47,6 @@ const CreateTokenModal = ({
 
   // ---------------- Auto Scroll Refs & Helper ----------------
   const dateSectionRef = useRef(null);
-  const consultationSectionRef = useRef(null);
   const prioritySectionRef = useRef(null);
 
   const scrollToRef = (ref) => {
@@ -124,8 +118,6 @@ const CreateTokenModal = ({
               <StatusPill active={stepReadyDept} icon={<Stethoscope size={13} />} label="Dept" />
               <div className="w-4 h-[2px] bg-gray-200 dark:bg-gray-700 rounded-full" />
               <StatusPill active={stepReadyDate} icon={<Clock size={13} />} label="Date" />
-              <div className="w-4 h-[2px] bg-gray-200 dark:bg-gray-700 rounded-full" />
-              <StatusPill active={stepReadyConsultation} icon={<Video size={13} />} label="Type" />
               <div className="w-4 h-[2px] bg-gray-200 dark:bg-gray-700 rounded-full" />
               <StatusPill active={stepReadyPriority} icon={<Activity size={13} />} label="Priority" />
             </div>
@@ -241,7 +233,7 @@ const CreateTokenModal = ({
                           whileTap={{ scale: 0.95 }}
                           onClick={() => {
                             setAppointmentDate(value);
-                            scrollToRef(consultationSectionRef);
+                            scrollToRef(prioritySectionRef);
                           }} 
                           className={`
                               shrink-0 snap-start w-[88px] h-28 p-2 rounded-2xl border transition-all duration-300 flex flex-col items-center justify-between relative overflow-hidden
@@ -311,84 +303,15 @@ const CreateTokenModal = ({
               </AnimatePresence>
             </motion.section>
 
-            {/* ---------------- SECTION 3: Consultation Type ---------------- */}
+            {/* ---------------- SECTION 3: Priority ---------------- */}
             <motion.section 
-              ref={consultationSectionRef}
+              ref={prioritySectionRef}
               variants={itemVariants} 
               className={`relative group ${!stepReadyDate ? "opacity-40 grayscale blur-[1px] pointer-events-none select-none transition-all duration-500" : "transition-all duration-500"}`}
             >
               <div className="absolute -left-3 top-0 bottom-0 w-1 bg-gradient-to-b from-blue-500 to-transparent opacity-0 group-hover:opacity-100 transition-opacity rounded-full" />
               <SectionHeader 
                   step="03" 
-                  title="Consultation Type" 
-                  subtitle="Select your Consultation Type category"
-              />
-              
-              <div className="mt-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
-                 {/* LOCAL (Active) */}
-                  <button 
-                    type="button" 
-                    onClick={() => {
-                      setConsultationType("LOCAL");
-                      scrollToRef(prioritySectionRef);
-                    }} 
-                    className={`
-                        relative py-4 px-4 rounded-xl border-2 transition-all duration-200 flex items-center justify-center gap-2 group
-                        ${consultationType === "LOCAL"
-                            ? "bg-emerald-50 border-emerald-500 text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-400 shadow-md" 
-                            : "bg-white dark:bg-[#131722] border-gray-100 dark:border-gray-800 text-gray-500"}
-                    `}
-                  >
-                    <Building size={16} />
-                    <span className="text-xs font-black uppercase tracking-widest">LOCAL</span>
-                    {consultationType === "LOCAL" && (
-                        <motion.div layoutId="consult-dot" className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                    )}
-                  </button>
-
-                  <button
-                    type="button"
-                    disabled
-                    onClick={() => {
-                      setConsultationType("REMOTE");
-                      scrollToRef(prioritySectionRef);
-                    }}
-                    className={`
-                      relative py-4 px-4 rounded-xl border-2 flex items-center justify-center gap-2
-                      transition-all duration-200
-                      cursor-not-allowed opacity-50 pointer-events-none
-
-                      ${consultationType === "REMOTE"
-                        ? "bg-emerald-50 border-emerald-500 text-emerald-700 dark:bg-emerald-950/20 dark:text-emerald-400 shadow-md"
-                        : "bg-white dark:bg-[#131722] border-gray-100 dark:border-gray-800 text-gray-500"
-                      }
-                    `}
-                  >
-                    <Video size={16} />
-                    <span className="text-xs font-black uppercase tracking-widest">
-                      REMOTE
-                    </span>
-
-                    {consultationType === "REMOTE" && (
-                      <motion.div
-                        layoutId="consult-dot"
-                        className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-emerald-500"
-                      />
-                    )}
-                  </button>
-              </div>
-
-            </motion.section>
-
-            {/* ---------------- SECTION 4: Priority ---------------- */}
-            <motion.section 
-              ref={prioritySectionRef}
-              variants={itemVariants} 
-              className={`relative group ${!stepReadyConsultation ? "opacity-40 grayscale blur-[1px] pointer-events-none select-none transition-all duration-500" : "transition-all duration-500"}`}
-            >
-              <div className="absolute -left-3 top-0 bottom-0 w-1 bg-gradient-to-b from-blue-500 to-transparent opacity-0 group-hover:opacity-100 transition-opacity rounded-full" />
-              <SectionHeader 
-                  step="04" 
                   title="Visit Priority" 
                   subtitle="Select your booking category"
               />

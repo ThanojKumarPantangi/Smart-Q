@@ -53,14 +53,6 @@ const tokenSchema = new mongoose.Schema(
       default: null,
     },
 
-    consultationType: {
-      type: String,
-      enum: ["LOCAL", "REMOTE"],
-      default: "LOCAL",
-      required: true,
-      index: true
-    },
-
     appointmentDate: {
       type: Date,
       required: true,

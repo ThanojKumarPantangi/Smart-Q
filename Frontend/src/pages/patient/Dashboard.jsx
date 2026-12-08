@@ -18,8 +18,6 @@ import Bulletins from "../../components/Bulletins/Bulletins";
 import TokenHeroCard from "../../components/queue/TokenHeroCard.jsx";
 import CreateTokenModal from '../../components/tokenmodal/CreateTokenModal.jsx';
 import CancelTokenModal from '../../components/tokenmodal/CancelTokenModal.jsx';
-// import VideoCallCore from "@/components/webrtc/VideoCallCore";
-import { getConsulationApi } from "@/api/consulation.api.js";
 import {useAppSelector,useAppDispatch} from "@/app/hooks";
 import { setToken } from "@/features/queue/queueSlice";
 
@@ -41,7 +39,6 @@ function PatientDashboard() {
   const [creating, setCreating] = useState(false);
   const [appointmentDate, setAppointmentDate] = useState('');
   const [priority, setPriority] = useState('NORMAL');
-  const [consultationType, setConsultationType] = useState("LOCAL");
   const [departments, setDepartments] = useState([]);
   const [departmentId, setDepartmentId] = useState('');
 
@@ -49,9 +46,6 @@ function PatientDashboard() {
   const [previewLoading, setPreviewLoading] = useState(false);
   const previewCacheRef = useRef(new Map());
   const debounceTimerRef = useRef(null);
-
-  const [roomId, setRoomId] = useState("");
-  const [open, setOpen] = useState(false);
 
   // Booking Date Handler
   const MAX_ADVANCE_DAYS = 5;
@@ -162,7 +156,7 @@ function PatientDashboard() {
 
   //create Token
   const createToken = async () => {
-    if (!departmentId || !appointmentDate || !priority || !consultationType) {
+    if (!departmentId || !appointmentDate || !priority) {
       showToast({
         type: "error",
         message: "Please fill all the fields",
@@ -173,7 +167,7 @@ function PatientDashboard() {
     setCreating(true); 
 
     try {
-      const res =await createTokenApi({ departmentId, appointmentDate, priority,consultationType});
+      const res = await createTokenApi({ departmentId, appointmentDate, priority });
       setShowCreateTokenModal(false);
       showToast({
         type: "success",
@@ -287,34 +281,6 @@ function PatientDashboard() {
     showToast,
   });
 
-  // CONSULATION LOGIC
-  async function getConsulation(){
-    try {
-      const value=token?._id 
-      if(!value){
-        showToast({
-          type: "error",
-          message: "No Token Found",
-        });
-        return;
-      } 
-      setOpen(true)
-      const res=await getConsulationApi(value);
-        showToast({
-          type: "success",
-          message: res?.data?.message||"Doctor has started the consulation",
-        });
-      setRoomId(res?.data?.roomId)
-      
-    } catch (error) {
-        showToast({
-          type: "error",
-          message: error?.response?.data?.message||"Doctor has Not started the consulation",
-        });
-        console.log(error)
-    }
-  }
-
   const doctorName = sessionStorage.getItem("doctorName");
 
   // Booking Props
@@ -328,8 +294,6 @@ function PatientDashboard() {
     previewLoading,
     MAX_ADVANCE_DAYS,
     today,
-    consultationType,
-    setConsultationType,
     priority,
     setPriority,
     creating,
@@ -383,7 +347,6 @@ function PatientDashboard() {
             isCalled={isCalled}
             isNear={isNear}
             setShowCreateTokenModal={setShowCreateTokenModal}
-            onConsulationClick={getConsulation}
           />
 
           {/* QUICK INFO GRID (Location & Specialist) */}
@@ -398,11 +361,7 @@ function PatientDashboard() {
                   <div>
                       <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest">Where to go</p>
                       <p className="text-xl font-black text-gray-800 dark:text-white">
-                        {token
-                          ? token?.consultationType === "REMOTE"
-                            ? "Join Video Consultation"
-                            : "Room 402, 2nd Floor"
-                          : "--"}
+                        {token ? "Room 402, 2nd Floor" : "--"}
                       </p>
                   </div>
               </section>
@@ -560,20 +519,6 @@ function PatientDashboard() {
             cancellingId={cancellingId}
             handleCancelToken={handleCancelToken}
           />
-
-          {/* {isCalled && (
-            <div className="flex flex-col items-center gap-6">
-              {( open && isCalled) && (
-                <VideoCallCore
-                  roomId={roomId}
-                  role="patient"
-                  isOpen={open}
-                  onClose={() => setOpen(false)}
-                  token={token}
-                />
-              )}
-            </div>
-          )} */}
           
           {/* FOOTER ACTIONS */}
           <footer className="flex flex-col sm:flex-row gap-4 overflow-x-hidden">

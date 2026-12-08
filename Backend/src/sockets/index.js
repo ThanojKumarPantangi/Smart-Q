@@ -67,7 +67,6 @@ export const initSocket = (server) => {
       };
 
       socket.currentDepartment = null;
-      socket.consultationRoom = null;
 
       next();
     } catch (error) {
@@ -240,14 +239,6 @@ export const initSocket = (server) => {
         }
       }
     );
-
-    /* =========================================
-       REGISTER MODULE SOCKETS
-    ========================================= */
-
-    // registerConsultationSocket(io, socket);
-
-    // registerWebRTCSocket(io, socket);
 
     /* =========================================
        DISCONNECT CLEANUP

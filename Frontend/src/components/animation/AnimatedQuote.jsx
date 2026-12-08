@@ -67,7 +67,6 @@ export default function AnimatedQuote({ token, Namedoc }) {
     maxMinutes,
     waitingCount,
     doctorName,
-    consultationType,
   } = token || {};
 
   /* ---------------- MODE ---------------- */
@@ -94,28 +93,12 @@ export default function AnimatedQuote({ token, Namedoc }) {
 
     if (mode === "CALLED") {
       return [
-        consultationType === "REMOTE"
-          ? `Dr. ${doc} is ready. Please join the video consultation.`
-          : `Dr. ${doc} is calling you. Please proceed to the consultation room.`,
+        `Dr. ${doc} is calling you. Please proceed to the consultation room.`,
       ];
     }
 
     if (mode === "SKIPPED") {
       return ["You were skipped. Please stay alert."];
-    }
-
-    if (
-      consultationType === "REMOTE" &&
-      typeof minMinutes === "number" &&
-      typeof maxMinutes === "number"
-    ) {
-      return [
-        `Estimated wait: ${minMinutes}–${maxMinutes} minutes.`,
-        `${waitingCount ?? "Some"} patients ahead of you.`,
-        "Your video consultation is being prepared.",
-        "Please keep your camera and microphone ready.",
-        "Ensure your internet connection is stable.",
-      ];
     }
 
     if (typeof minMinutes === "number" && typeof maxMinutes === "number") {
@@ -134,7 +117,6 @@ export default function AnimatedQuote({ token, Namedoc }) {
     waitingCount,
     doctorName,
     Namedoc,
-    consultationType,
   ]);
 
   const handleAdvance = useCallback(() => {

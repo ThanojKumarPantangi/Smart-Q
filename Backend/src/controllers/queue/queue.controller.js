@@ -20,7 +20,7 @@ import {triggerPushNotification} from "../notification/pushNotification.controll
 
 export const createTokenController = async (req, res) => {
   try {
-    const { departmentId, priority, appointmentDate, patientId,consultationType } = req.body;
+    const { departmentId, priority, appointmentDate, patientId } = req.body;
 
     let finalPatientId = req.user._id;
 
@@ -45,19 +45,12 @@ export const createTokenController = async (req, res) => {
       return res.status(403).json({ message: "Patient phone number not verified" });
     }
 
-    if (consultationType === "REMOTE") {
-      return res.status(403).json({
-        message: "Remote consultation feature is coming soon.",
-      });
-    }
-
     const token = await createToken({
       patientId: finalPatientId,
       departmentId,
       requestedPriority: priority,
       createdByRole: req.user.role,
       appointmentDate,
-      consultationType,
     });
 
     // Fast response
@@ -245,7 +238,6 @@ export const getMyCurrentTokenController = async (req, res) => {
       waitingCount: token.waitingCount,
       minMinutes: token.minMinutes,
       maxMinutes: token.maxMinutes,
-      consultationType:token.consultationType,
     });
     
   } catch (error) {

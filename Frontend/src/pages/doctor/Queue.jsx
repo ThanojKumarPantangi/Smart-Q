@@ -596,17 +596,6 @@ const DoctorQueue = () => {
                 </div>
               </motion.section>
 
-              {/* <div className="flex flex-col items-center">
-                {videoOpen && (
-                  <VideoCallCore
-                    roomId={roomId}
-                    role="doctor"
-                    isOpen={videoOpen}
-                    onClose={() => setVideoOpen(false)}
-                  />
-                )}
-              </div> */}
-
               {/* ===== NEXT TOKEN + STATS ===== */}
               <motion.section variants={itemVars} className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <motion.div

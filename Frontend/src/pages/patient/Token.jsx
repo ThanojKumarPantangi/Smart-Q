@@ -42,7 +42,6 @@ const Token = () => {
   const [creating, setCreating] = useState(false);
   const [appointmentDate, setAppointmentDate] = useState('');
   const [priority,setPriority]=useState('NORMAL');
-  const [consultationType, setConsultationType] = useState("LOCAL");
   const [departments, setDepartments] = useState([]);
   const [departmentId, setDepartmentId] = useState('');
 
@@ -140,7 +139,7 @@ const Token = () => {
 
   //create Token
   const createToken = async () => {
-    if (!departmentId || !appointmentDate || !priority || !consultationType) {
+    if (!departmentId || !appointmentDate || !priority) {
       showToast({
         type: "error",
         message: "Please fill all the fields",
@@ -151,7 +150,7 @@ const Token = () => {
     setCreating(true); 
   
     try {
-      const res =await createTokenApi({ departmentId, appointmentDate, priority,consultationType});
+      const res = await createTokenApi({ departmentId, appointmentDate, priority });
       setShowCreateTokenModal(false);
       showToast({
         type: "success",
@@ -284,8 +283,6 @@ const Token = () => {
     previewLoading,
     MAX_ADVANCE_DAYS,
     today,
-    consultationType,
-    setConsultationType,
     priority,
     setPriority,
     creating,
