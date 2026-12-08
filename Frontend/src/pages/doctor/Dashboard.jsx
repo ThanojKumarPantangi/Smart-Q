@@ -9,7 +9,6 @@ import { showToast } from '../../utils/toastBus.js';
 import {getDoctorQueueSummary,getMyDoctorProfileApi,makeDoctorOnAvailableApi,makeDoctorOnLeaveApi} from "../../api/doctor.api";
 import { useTokenSocket } from "../../hooks/useTokenSocket";
 import { useSocket } from "../../hooks/useSocket";
-import Bulletins from "../../components/Bulletins/Bulletins";
 import AsyncMotionButton from "../../components/buttonmotion/AsyncMotionButton";
 
 const Dashboard = () => {
@@ -628,12 +627,7 @@ const Dashboard = () => {
                 </div>
               </motion.div>
 
-              {/* 2. DEPARTMENT ANNOUNCEMENTS (Bulletin) */}
-              <motion.div variants={itemVariants}  >
-                <Bulletins departmentId={formData?.departmentId}/>
-              </motion.div>
-
-              {/* 3. QUICK ACTIONS / ROOM STATUS */}
+              {/* 2. QUICK ACTIONS / ROOM STATUS */}
               <motion.div
                 variants={itemVariants}
                 layout

@@ -2,7 +2,6 @@ import { Server } from "socket.io";
 import jwt from "jsonwebtoken";
 import cookie from "cookie";
 
-import Message from "../models/message.model.js";
 import Session from "../models/session.model.js";
 
 import {
@@ -118,7 +117,7 @@ export const initSocket = (server) => {
 
     socket.on(
       "join-department",
-      async (departmentId) => {
+      (departmentId) => {
         if (!departmentId || role === "ADMIN") {
           return;
         }
@@ -136,44 +135,6 @@ export const initSocket = (server) => {
 
           console.log(
             `Socket ${socket.id} joined department ${departmentId}`
-          );
-        }
-
-        try {
-          const undelivered =
-            await Message.find({
-              toUser: userId,
-              deliveredAt: null,
-              "metadata.departmentId": departmentId,
-            }).sort({
-              createdAt: 1,
-            });
-
-          if (undelivered.length > 0) {
-            socket.emit(
-              "messages:missed",
-              undelivered
-            );
-
-            await Message.updateMany(
-              {
-                _id: {
-                  $in: undelivered.map(
-                    (m) => m._id
-                  ),
-                },
-              },
-              {
-                $set: {
-                  deliveredAt: new Date(),
-                },
-              }
-            );
-          }
-        } catch (error) {
-          console.error(
-            "Replay missed messages failed:",
-            error.message
           );
         }
       }
@@ -201,42 +162,6 @@ export const initSocket = (server) => {
         console.log(
           `Socket ${socket.id} left department ${departmentId}`
         );
-      }
-    );
-
-    /* =========================================
-       MESSAGE READ ACK
-    ========================================= */
-
-    socket.on(
-      "messages:read",
-      async (messageIds = []) => {
-        if (
-          !Array.isArray(messageIds) ||
-          messageIds.length === 0
-        ) {
-          return;
-        }
-
-        try {
-          await Message.updateMany(
-            {
-              _id: { $in: messageIds },
-              toUser: userId,
-              readAt: null,
-            },
-            {
-              $set: {
-                readAt: new Date(),
-              },
-            }
-          );
-        } catch (error) {
-          console.error(
-            "Mark message read failed:",
-            error.message
-          );
-        }
       }
     );
 

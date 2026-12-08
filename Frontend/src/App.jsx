@@ -27,13 +27,11 @@ import Token from "./pages/patient/Token.jsx";
 import MyVisits from "./pages/patient/MyVisits.jsx";
 import SessionSecurity from "./pages/patient/SessionSecurity.jsx";
 import PatientProfile from "./pages/patient/PatientProfile.jsx";
-import UserInbox from "./pages/patient/UserInbox.jsx";
 
 import DoctorLayout from "./layouts/DoctorNavbarLayout.jsx";
 import DoctorDashboard from "./pages/doctor/Dashboard";
 import DoctorProfile from "./pages/doctor/DoctorProfile.jsx";
 import DoctorQueue from "./pages/doctor/Queue.jsx";
-import DoctorInbox from "./pages/doctor/DoctorInbox.jsx";
 import DoctorTemplates from "./pages/doctor/DoctorTemplatesPage.jsx";
 import DoctorSession from "./pages/doctor/SessionSecurity.jsx"
 
@@ -42,10 +40,8 @@ import AdminDashboard from "./pages/admin/Dashboard";
 import DoctorManagement from "./pages/admin/Doctors";
 import DepartmentManagement from "./pages/admin/Departments";
 import QueueMonitor from "./pages/admin/QueueMonitor";
-import AdminInbox from "./pages/admin/AdminInbox.jsx";
 import AdminResetMfa from "./pages/admin/AdminResetMfa.jsx";
 import AnalyticsDashboard from "./pages/admin/AnalyticsDashboard";
-import AdminMessagingPanel from "./pages/admin/AdminMessagingPanel.jsx";
 import Medicine from "./pages/admin/Medicine.jsx";
 import PharmacyDashboard from "./pages/admin/PharmacyDashboard.jsx";
 import InventoryManagement from "./pages/admin/InventoryManagement.jsx";
@@ -94,7 +90,6 @@ function App() {
                     <Route path="session" element={<SessionSecurity />} />
                     <Route path="profile" element={<PatientProfile />} />
                     <Route path="change-password" element={<ChangePasswordUI />} />
-                    <Route path="inbox" element={<UserInbox />} />
                     <Route path="pharmacy" element={<PharmacyDashboard />} />
                   </Route> 
                 </Route>
@@ -108,7 +103,6 @@ function App() {
                     <Route path="templates" element={<DoctorTemplates />} />
                     <Route path="session" element={<DoctorSession />} />
                     <Route path="change-password" element={<ChangePasswordUI />} />
-                    <Route path="inbox" element={<DoctorInbox />} />
                   </Route>
                 </Route>
 
@@ -122,8 +116,6 @@ function App() {
                     <Route path="medicine" element={<Medicine/>}/>
                     <Route path="analytics" element={<AnalyticsDashboard />} />
                     <Route path="settings" element={<ChangePasswordUI />} />
-                    <Route path="messaging" element={<AdminMessagingPanel />} />
-                    <Route path="inbox" element={<AdminInbox />} />
                     <Route path="reset-mfa" element={<AdminResetMfa />} />
                     <Route path="pharmacy" element={<PharmacyDashboard />} />
                     <Route path="inventory" element={<InventoryManagement />} />

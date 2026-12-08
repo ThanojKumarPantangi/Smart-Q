@@ -4,7 +4,6 @@ import redis from "../config/redisClient.js";
 import Session from "../models/session.model.js";
 import RefreshToken from "../models/refreshToken.model.js";
 import PasswordReset from "../models/passwordReset.model.js";
-import Message from "../models/message.model.js";
 import Device from "../models/device.model.js";
 
 export const startSecurityCleanupCron = () => {
@@ -28,8 +27,6 @@ export const startSecurityCleanupCron = () => {
         passwordResetsDeleted: 0,
         sessionsDeactivated: 0,
         sessionsDeleted: 0,
-        messagesDeleted: 0,
-        queueMessagesDeleted: 0,
         devicesUntrusted: 0,
         devicesDeleted: 0,
         durationMs: 0,
@@ -103,26 +100,6 @@ export const startSecurityCleanupCron = () => {
         });
 
         metrics.sessionsDeleted = sessionDeleteResult.deletedCount;
-
-        // ANNOUNCEMENTS
-        const messageResult = await Message.deleteMany({
-          type: "ANNOUNCEMENT",
-          expiresAt: { $lte: now },
-        });
-
-        metrics.messagesDeleted = messageResult.deletedCount;
-
-        // QUEUE MESSAGES
-        const messageRetention = new Date(
-          now.getTime() - 90 * 24 * 60 * 60 * 1000
-        );
-
-        const queueMessageResult = await Message.deleteMany({
-          type: "QUEUE",
-          createdAt: { $lt: messageRetention },
-        });
-
-        metrics.queueMessagesDeleted = queueMessageResult.deletedCount;
 
         // DEVICE TRUST EXPIRY
         const deviceUntrustResult = await Device.updateMany(

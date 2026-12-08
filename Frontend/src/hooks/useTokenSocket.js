@@ -9,8 +9,6 @@ export function useTokenSocket({
   onCompleted,
   onNoShow,
   onQueueUpdate,
-  onNewMessage,
-  onMissedMessages,
 }) {
   const joinedDeptRef = useRef(null);
 
@@ -91,28 +89,5 @@ export function useTokenSocket({
       socket.off("QUEUE_EVENT", handleQueueUpdate);
     };
   }, [onCalled, onSkipped, onCompleted, onNoShow, onQueueUpdate,socketRef]);
-
-  /* ---------- MESSAGE EVENTS ---------- */
-  useEffect(() => {
-    if (!socketRef?.current) return;
-
-    const socket = socketRef.current;
-
-    const handleNewMessage = (message) => {
-      onNewMessage?.(message);
-    };
-
-    const handleMissedMessages = (messages = []) => {
-      onMissedMessages?.(messages);
-    };
-
-    socket.on("messages:new", handleNewMessage);
-    socket.on("messages:missed", handleMissedMessages);
-
-    return () => {
-      socket.off("messages:new", handleNewMessage);
-      socket.off("messages:missed", handleMissedMessages);
-    };
-  }, [onNewMessage, onMissedMessages,socketRef]);
 
 }

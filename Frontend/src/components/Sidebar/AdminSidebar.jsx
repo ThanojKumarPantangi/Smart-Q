@@ -12,8 +12,6 @@ import {
   BarChart3 ,
   Pill,
   Menu,
-  Mail,
-  Inbox,
   RefreshCcw,
   X
 } from "lucide-react";
@@ -30,9 +28,7 @@ const Sidebar = ({ isCollapsed, setIsCollapsed }) => {
     { name: "Doctors", path: "/admin/doctors", icon: Stethoscope },
     { name: "Departments", path: "/admin/departments", icon: Building2 },
     { name: "Queue Monitor", path: "/admin/queue-monitor", icon: MonitorCheck },
-    { name: "Messsage", path: "/admin/messaging", icon:Mail },
     { name: "Medicines", path: "/admin/medicine", icon:Pill },
-    {name:"Inbox",path:"/admin/inbox", icon:Inbox},
     { name: "Analytics", path: "/admin/analytics", icon:BarChart3 },
     { name: "Reset", path: "/admin/reset-mfa", icon:RefreshCcw },
     { type: "divider" },

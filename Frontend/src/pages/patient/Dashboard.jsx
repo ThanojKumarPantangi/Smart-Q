@@ -14,7 +14,6 @@ import {
 } from "../../api/token.api";
 import { showToast } from "../../utils/toastBus.js";
 import Loader from "../../components/animation/Loader";
-import Bulletins from "../../components/Bulletins/Bulletins";
 import TokenHeroCard from "../../components/queue/TokenHeroCard.jsx";
 import CreateTokenModal from '../../components/tokenmodal/CreateTokenModal.jsx';
 import CancelTokenModal from '../../components/tokenmodal/CancelTokenModal.jsx';
@@ -498,11 +497,6 @@ function PatientDashboard() {
             </motion.div>
           </section>
 
-          {/* DEPARTMENT ANNOUNCEMENTS (Bulletin) */}
-          <motion.div variants={itemVariants}  >
-            <Bulletins departmentId={token?.departmentId}/>
-          </motion.div>
-          
           {/* Create Modal Handler*/}
           <CreateTokenModal
             open={showCreateTokenModal}
