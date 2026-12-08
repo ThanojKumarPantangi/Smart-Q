@@ -2,7 +2,6 @@ import { useMemo, useState, useEffect, useRef } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { loginApi,meApi } from "../../api/auth.api";
 import { showToast } from "../../utils/toastBus";
-import { subscribeUserToPush } from "@/utils/pushNotification";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import {
   Mail,
@@ -346,8 +345,6 @@ const Login = () => {
       dispatch(setUser(userRes.data));
       
       navigateBasedOnRole(res?.data?.role);
-
-      subscribeUserToPush(userRes.data?.id).catch(console.error);
       
     } catch (err) {
       const message =

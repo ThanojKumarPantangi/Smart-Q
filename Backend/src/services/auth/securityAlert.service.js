@@ -1,7 +1,6 @@
 import SecurityEvent from "../../models/securityEvent.model.js";
 import { sendEmail } from "../../utils/sendEmail.js";
 import { securityAlertTemplate } from "../../emailTemplates/securityAlertTemplate.js";
-import {triggerPushNotification} from "../../controllers/notification/pushNotification.controller.js"
 
 export const createSecurityEvent = async ({
   user,
@@ -70,17 +69,4 @@ export const sendSecurityEmail = async ({
         : "Security Alert",
     html,
   });
-
-  triggerPushNotification({
-    userId: user._id,
-    title:
-      riskLevel === "High"
-        ? "Urgent Security Alert"
-        : "Security Alert",
-    body:
-      riskLevel === "High"
-        ? "Suspicious login detected. Please review your active sessions."
-        : "A new login was detected on your account.",
-    url: "/patient/sessions",
-  }).catch(() => {});
 };

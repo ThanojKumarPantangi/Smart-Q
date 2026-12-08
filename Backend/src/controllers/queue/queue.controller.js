@@ -16,7 +16,6 @@ import { sendEmail } from "../../utils/sendEmail.js";
 import {formatToISTDate} from "../../utils/formatISTTime.util.js";
 import { tokenBookedTemplate } from "../../emailTemplates/tokenBookedTemplate.js";
 import {tokenCancelledTemplate} from "../../emailTemplates/tokenCancelledTemplate.js";
-import {triggerPushNotification} from "../notification/pushNotification.controller.js"
 
 export const createTokenController = async (req, res) => {
   try {
@@ -58,13 +57,6 @@ export const createTokenController = async (req, res) => {
       message: "Token created successfully",
       token,
     });
-
-    triggerPushNotification({
-      userId: finalPatientId,
-      title: "Token Created Successfully",
-      body: "Your consultation token has been created successfully.",
-      url: "/patient/tokens",
-    }).catch(() => {});
 
     //  Email after response 
     try {
@@ -111,13 +103,6 @@ export const callNextTokenController=async(req,res)=>{
       });
     }
 
-    triggerPushNotification({
-      userId: token?.patient,
-      title: "Your Token Has Been Called",
-      body: "The doctor is ready for your consultation. Please proceed now.",
-      url: "/patient/tokens",
-    }).catch(() => {});
-
     res.status(200).json({
       message: "Next token called",
       token,
@@ -134,13 +119,6 @@ export const completeCurrentTokenController = async (req, res) => {
 
     const token = await completeCurrentTokenByDoctor(doctorId);
 
-    triggerPushNotification({
-      userId: token?.patient,
-      title: "Consultation Completed",
-      body: "Your consultation has been completed successfully. Thank you for visiting.",
-      url: "/patient/tokens",
-    }).catch(() => {});
-
     res.status(200).json({
       message: "Token completed",
       token,
@@ -155,13 +133,6 @@ export const skipCurrentTokenController = async (req, res) => {
     const doctorId = req.user.id;
 
     const token = await skipCurrentTokenByDoctor(doctorId);
-
-    triggerPushNotification({
-      userId: token?.patient,
-      title: "Token Skipped",
-      body: "Your token was skipped because you were unavailable at the time of calling. Please contact the hospital staff for assistance.",
-      url: "/patient/tokens",
-    }).catch(() => {});
 
     res.status(200).json({
       message: "Token skipped",
@@ -203,13 +174,6 @@ export const cancelTokenController = async (req, res) => {
     } catch (emailErr) {
       console.log("Cancel token email failed:", emailErr.message);
     }
-
-    triggerPushNotification({
-      userId: token?.patient,
-      title: "Token Cancelled",
-      body: "Your consultation token has been cancelled. Please contact the hospital if you need further assistance.",
-      url: "/patient/tokens",
-    }).catch(() => {});
 
   } catch (error) {
     res.status(400).json({

@@ -16,7 +16,6 @@ import {
 
 import { useNavigate } from "react-router-dom";
 import { checkLoginVerificationStatusApi,resendLoginVerificationApi,meApi } from "../../api/auth.api.js";
-import { subscribeUserToPush } from "@/utils/pushNotification";
 import { showToast } from "../../utils/toastBus.js";
 import {setUser} from "@/features/auth/authSlice.js"
 import {useAppDispatch} from "@/app/hooks.js";
@@ -154,8 +153,6 @@ export default function LoginVerificationPending() {
           dispatch(setUser(userRes.data));
 
           navigateBasedOnRole(userRes?.data?.role);
-
-          subscribeUserToPush(userRes.data?.id).catch(console.error);
           
         }, 2000);
       }

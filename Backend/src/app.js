@@ -20,7 +20,6 @@ import patientProfileRoutes from "./routes/user/patientProfile.routes.js";
 import medicineRoutes from "./routes/medicines/medicine.routes.js";
 import templateRoutes from "./routes/medicines/template.routes.js";
 import pharmacyRoutes from "./routes/medicines/pharmacy.routes.js"
-import pushSubscriptionRoutes from "./routes/notification/pushSubscription.routes.js";
 
 import {globalLimiter} from "./middlewares/rateLimiter.middleware.js";
 
@@ -74,8 +73,6 @@ app.use("/api/patient-profile",globalLimiter, patientProfileRoutes);
 app.use("/api/medicines",globalLimiter, medicineRoutes);
 app.use("/api/templates",globalLimiter, templateRoutes);
 app.use("/api/pharmacy",globalLimiter, pharmacyRoutes);
-
-app.use("/api/push",globalLimiter, pushSubscriptionRoutes);
 
 
 // REDIS CONNECTION CHECK

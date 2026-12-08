@@ -16,7 +16,6 @@ import {
 import { verifymfaApi,meApi } from "../../api/auth.api.js";
 import {useAppDispatch} from "@/app/hooks.js"
 import {setUser} from "@/features/auth/authSlice.js"
-import { subscribeUserToPush } from "@/utils/pushNotification";
 
 
 const VerifyMfa = () => {
@@ -247,7 +246,6 @@ const VerifyMfa = () => {
           default:
             navigate("/");
         }
-        subscribeUserToPush(userRes.data?.id).catch(console.error);
       }, 1200);
 
     } catch (err) {
