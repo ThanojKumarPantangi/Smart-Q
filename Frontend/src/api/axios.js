@@ -26,25 +26,7 @@ const processQueue = (error) => {
 /* ---------- INTERCEPTOR ---------- */
 
 api.interceptors.request.use(
-  (config) => {
-    let location = null;
-    try {
-      const rawLocation = localStorage.getItem("userLocation");
-      if (rawLocation) {
-        location = JSON.parse(rawLocation);
-      }
-    } catch {
-      localStorage.removeItem("userLocation");
-    }
-
-    if (location && typeof location === "object") {
-      config.headers["x-user-lat"] = location.lat;
-      config.headers["x-user-lng"] = location.lng;
-      config.headers["x-user-time"] = location.timestamp;
-    }
-
-    return config;
-  },
+  (config) => config,
   (error) => Promise.reject(error)
 );
 

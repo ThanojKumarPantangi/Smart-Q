@@ -2,33 +2,10 @@ import { Outlet } from "react-router-dom";
 import ThemeToggle from "../components/button/ThemeToggle";
 import HospitalIcon from "../components/icon/HospitalIcon";
 import { motion } from "framer-motion";
-import useLocationPermission from "../hooks/useLocationPermission.js";
-import LocationPopup from "../components/Location/LocationPopup.jsx";
-import { useState} from "react";
 
 function PublicLayout() {
-  const { isAllowed, isLoading, requestLocation } = useLocationPermission();
-
-  const [isClosed, setIsClosed] = useState(false);
-
-  const showPopup = 
-        !isLoading && isAllowed !== true && !isClosed;
-
   return (
     <>
-      {showPopup && (
-        <LocationPopup
-          mode="soft"
-          onAllow={async () => {
-            setIsClosed(true)
-            const success = await requestLocation();
-            if (!success) setIsClosed(false);
-          }}
-          onClose={() => setIsClosed(true)}
-          isAllowed={isAllowed}
-        />
-      )}
-
       <div
         className="min-h-screen bg-slate-50 text-slate-800 transition-colors duration-500
             dark:bg-slate-950 dark:text-slate-100"

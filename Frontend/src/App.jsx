@@ -7,7 +7,6 @@ import ProtectedLayout from "./layouts/TrustDeviceLayout.jsx";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import RoleRoute from "./routes/RoleRoute";
 import PublicHomeRoute from "./routes/PublicHomeRoute";
-import StrictLocationRoute from "./routes/StrictLocationRoute";
 import RoleDeviceGuard from "./components/DeviceRestriction/RoleDeviceGuard";
 
 import PatientLayout from "./layouts/PatientNavbarLayout.jsx";
@@ -64,7 +63,7 @@ function App() {
       <Routes>
 
         {/* ================= PUBLIC ROUTES ================= */}
-        <Route element={<PublicLayout />}> {/* =========  PUBLIC NAVBAR + GEOFENCING(NON BLOCKING) ========= */}
+        <Route element={<PublicLayout />}>
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/verify-otp" element={<OtpVerify />} />
@@ -85,8 +84,7 @@ function App() {
 
         {/* ================= PROTECTED + DEVICE RESTRICTED ================= */}
         <Route element={<ProtectedRoute />}>
-          <Route element={<StrictLocationRoute />}> {/* =========  GEOFENCING(BLOCKING) ========= */}
-            <Route element={<ProtectedLayout />}>   {/* =========  TRUSTED DEVICE ========= */}
+          <Route element={<ProtectedLayout />}>   {/* =========  TRUSTED DEVICE ========= */}
               <Route element={<RoleDeviceGuard />}> {/* =========  BLOCK DASHBOARD FOR SMALL SCREEN (D OR A) ========= */}
 
                 {/* PATIENT */}
@@ -131,7 +129,6 @@ function App() {
                 </Route>
               </Route>
             </Route>
-          </Route>
         </Route>
 
       </Routes>

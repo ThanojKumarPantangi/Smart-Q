@@ -9,8 +9,6 @@ import { createSession } from "./session.service.js";
 import { issueTokens } from "./token.service.js";
 import { createSecurityEvent, sendSecurityEmail } from "./securityAlert.service.js";
 import {updateDeviceRecord} from "./deviceSecurity.service.js"
-import verifyBothLocations from "../../utils/verfiyLocation.util.js"
-import {validateLoginGeofence} from "./checkLoginGeofence.service.js"
 import { validatePassword } from "../../utils/password.util.js";
 import { getDeviceSecretCookieName } from "../../utils/setDeviceCookies.util.js";
 
@@ -32,9 +30,6 @@ export const loginService = async (email, password, req) => {
   let security = await UserSecurity.findOne({ user: user._id });
 
   if (!security) security = await UserSecurity.create({ user: user._id });
-
-  // GEOFENCING ONLY FOR ADMIN & DOCTOR
-  await validateLoginGeofence(user, req);
 
   const passwordMatch = await bcrypt.compare(password, user.password);
   if (!passwordMatch) {
