@@ -3,7 +3,7 @@ import { showToast } from "../utils/toastBus";
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL,
-  // timeout: 10000,
+  timeout: 15000,
   withCredentials: true,
 });
 
@@ -27,26 +27,20 @@ const processQueue = (error) => {
 
 api.interceptors.request.use(
   (config) => {
-    let location = JSON.parse(localStorage.getItem("userLocation"));
+    let location = null;
+    try {
+      const rawLocation = localStorage.getItem("userLocation");
+      if (rawLocation) {
+        location = JSON.parse(rawLocation);
+      }
+    } catch {
+      localStorage.removeItem("userLocation");
+    }
 
-    // const publicEndpoints = [
-    //   "/api/auth/login",
-    //   "/api/auth/refresh",
-    //   "/api/auth/logout",
-    //   "/api/auth/signup",
-    //   "/api/auth/doctor-signup",
-    //   "/api/auth/forgot",
-    //   "/api/auth/reset",
-    //   "/api/auth/verify-mfa",
-    //   "/api/auth/setup-mfa",
-    //   "/api/auth/verify-otp",
-    // ];
-
-    if(location){
+    if (location && typeof location === "object") {
       config.headers["x-user-lat"] = location.lat;
       config.headers["x-user-lng"] = location.lng;
       config.headers["x-user-time"] = location.timestamp;
-      return config;
     }
 
     return config;

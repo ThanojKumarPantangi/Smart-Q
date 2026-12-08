@@ -26,7 +26,7 @@ export default defineConfig({
       manifest: {
         name: "Smart-Q Hospital Queue",
         short_name: "SmartQ",
-        description: "Hospital Queue Management and Telemedicine System",
+        description: "Hospital Queue Management System",
         theme_color: "#000000",
         background_color: "#ffffff",
         display: "standalone",
@@ -53,6 +53,17 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
+    },
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          "react-vendor": ["react", "react-dom", "react-router-dom", "react-redux", "@reduxjs/toolkit"],
+          motion: ["framer-motion"],
+          charts: ["recharts"],
+        },
+      },
     },
   },
 });

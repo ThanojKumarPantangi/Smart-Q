@@ -1,19 +1,8 @@
+import { lazy, Suspense } from "react";
 import { Routes, Route } from "react-router-dom";
 
 import PublicLayout from "./layouts/PublicLayout";
 import ProtectedLayout from "./layouts/TrustDeviceLayout.jsx";
-
-import Login from "./pages/auth/Login";
-import Signup from "./pages/auth/Signup";
-import DoctorSignup from "./pages/auth/DoctorSignup";
-import ForgotPassword from "./pages/auth/ForgotPassword";
-import ResetPassword from "./pages/auth/ResetPassword";
-import OtpVerify from "./pages/auth/OtpVerify";
-import VerifyMfa from "./pages/auth/VerifyMfa";
-import SetupMfa from "./pages/auth/SetupMfa";
-import ResetMfa from "./pages/auth/ResetMfa.jsx";
-import LoginVerification from "./pages/auth/LoginVerification.jsx";
-import LoginVerificationPending from "./pages/auth/LoginVerificationPending.jsx";
 
 import ProtectedRoute from "./routes/ProtectedRoute";
 import RoleRoute from "./routes/RoleRoute";
@@ -22,37 +11,56 @@ import StrictLocationRoute from "./routes/StrictLocationRoute";
 import RoleDeviceGuard from "./components/DeviceRestriction/RoleDeviceGuard";
 
 import PatientLayout from "./layouts/PatientNavbarLayout.jsx";
-import PatientDashboard from "./pages/patient/Dashboard";
-import Token from "./pages/patient/Token.jsx";
-import MyVisits from "./pages/patient/MyVisits.jsx";
-import SessionSecurity from "./pages/patient/SessionSecurity.jsx";
-import PatientProfile from "./pages/patient/PatientProfile.jsx";
-
 import DoctorLayout from "./layouts/DoctorNavbarLayout.jsx";
-import DoctorDashboard from "./pages/doctor/Dashboard";
-import DoctorProfile from "./pages/doctor/DoctorProfile.jsx";
-import DoctorQueue from "./pages/doctor/Queue.jsx";
-import DoctorTemplates from "./pages/doctor/DoctorTemplatesPage.jsx";
-import DoctorSession from "./pages/doctor/SessionSecurity.jsx"
-
 import AdminLayout from "./layouts/AdminNavbarLayout.jsx";
-import AdminDashboard from "./pages/admin/Dashboard";
-import DoctorManagement from "./pages/admin/Doctors";
-import DepartmentManagement from "./pages/admin/Departments";
-import QueueMonitor from "./pages/admin/QueueMonitor";
-import AdminResetMfa from "./pages/admin/AdminResetMfa.jsx";
-import AnalyticsDashboard from "./pages/admin/AnalyticsDashboard";
-import Medicine from "./pages/admin/Medicine.jsx";
-import PharmacyDashboard from "./pages/admin/PharmacyDashboard.jsx";
-import InventoryManagement from "./pages/admin/InventoryManagement.jsx";
-
 import Loader from "./components/animation/Loader";
-import Logout from "./components/button/Logoutbutton.jsx";
-import ChangePasswordUI from "./components/changePassword/ChangePasswordForm.jsx";
+
+const Login = lazy(() => import("./pages/auth/Login"));
+const Signup = lazy(() => import("./pages/auth/Signup"));
+const DoctorSignup = lazy(() => import("./pages/auth/DoctorSignup"));
+const ForgotPassword = lazy(() => import("./pages/auth/ForgotPassword"));
+const ResetPassword = lazy(() => import("./pages/auth/ResetPassword"));
+const OtpVerify = lazy(() => import("./pages/auth/OtpVerify"));
+const VerifyMfa = lazy(() => import("./pages/auth/VerifyMfa"));
+const SetupMfa = lazy(() => import("./pages/auth/SetupMfa"));
+const ResetMfa = lazy(() => import("./pages/auth/ResetMfa.jsx"));
+const LoginVerification = lazy(() => import("./pages/auth/LoginVerification.jsx"));
+const LoginVerificationPending = lazy(() => import("./pages/auth/LoginVerificationPending.jsx"));
+
+const PatientDashboard = lazy(() => import("./pages/patient/Dashboard"));
+const Token = lazy(() => import("./pages/patient/Token.jsx"));
+const MyVisits = lazy(() => import("./pages/patient/MyVisits.jsx"));
+const SessionSecurity = lazy(() => import("./pages/patient/SessionSecurity.jsx"));
+const PatientProfile = lazy(() => import("./pages/patient/PatientProfile.jsx"));
+
+const DoctorDashboard = lazy(() => import("./pages/doctor/Dashboard"));
+const DoctorProfile = lazy(() => import("./pages/doctor/DoctorProfile.jsx"));
+const DoctorQueue = lazy(() => import("./pages/doctor/Queue.jsx"));
+const DoctorTemplates = lazy(() => import("./pages/doctor/DoctorTemplatesPage.jsx"));
+const DoctorSession = lazy(() => import("./pages/doctor/SessionSecurity.jsx"));
+
+const AdminDashboard = lazy(() => import("./pages/admin/Dashboard"));
+const DoctorManagement = lazy(() => import("./pages/admin/Doctors"));
+const DepartmentManagement = lazy(() => import("./pages/admin/Departments"));
+const QueueMonitor = lazy(() => import("./pages/admin/QueueMonitor"));
+const AdminResetMfa = lazy(() => import("./pages/admin/AdminResetMfa.jsx"));
+const AnalyticsDashboard = lazy(() => import("./pages/admin/AnalyticsDashboard"));
+const Medicine = lazy(() => import("./pages/admin/Medicine.jsx"));
+const PharmacyDashboard = lazy(() => import("./pages/admin/PharmacyDashboard.jsx"));
+const InventoryManagement = lazy(() => import("./pages/admin/InventoryManagement.jsx"));
+
+const Logout = lazy(() => import("./components/button/Logoutbutton.jsx"));
+const ChangePasswordUI = lazy(() => import("./components/changePassword/ChangePasswordForm.jsx"));
+
+const PageFallback = () => (
+  <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-950">
+    <Loader />
+  </div>
+);
 
 function App() {
   return (
-    <>
+    <Suspense fallback={<PageFallback />}>
       <Routes>
 
         {/* ================= PUBLIC ROUTES ================= */}
@@ -127,7 +135,7 @@ function App() {
         </Route>
 
       </Routes>
-    </>
+    </Suspense>
   );
 }
 
