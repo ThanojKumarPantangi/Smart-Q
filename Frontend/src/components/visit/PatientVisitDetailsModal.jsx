@@ -9,7 +9,6 @@ import {
   ClipboardList,
   Activity,
   Pill,
-  FileText,
   BadgeCheck,
   Stethoscope,
   ChevronDown,
@@ -20,8 +19,6 @@ import {
   QrCode,
   ScanLine
 } from "lucide-react";
-import { downloadPrescriptionPdfApi } from "../../api/visit.api.js";
-import AsyncMotionButton from "../buttonmotion/AsyncMotionButton.jsx";
 import { getPharmacyQrApi } from "../../api/patient.api.js";
 
 // --- Animations ---
@@ -112,7 +109,6 @@ const PatientVisitDetailsModal = ({
   const [activeTab, setActiveTab] = useState(active);
   const [direction, setDirection] = useState(0);
   const [openSection, setOpenSection] = useState("VISIT"); // VISIT | DOCTOR | null
-  const [downloading, setDownloading] = useState(false);
 
   // QR states
   const [qrImage, setQrImage] = useState("");
@@ -193,22 +189,6 @@ const PatientVisitDetailsModal = ({
     if (section === "DOCTOR" && !doctorProfile && doctorId) {
       await fetchDoctorProfileById?.(doctorId);
     }
-  };
-
-  const handleDownloadPdf = async () => {
-    return;
-    // if (!visitId) return;
-
-    // try {
-    //   setDownloading(true);
-    //   const response = await downloadPrescriptionPdfApi(visitId);
-    //   const url = URL.createObjectURL(response.data);
-    //   window.open(url, "_blank");
-    // } catch (error) {
-    //   console.error(error);
-    // } finally {
-    //   setDownloading(false);
-    // }
   };
 
   const fetchQr = async () => {
@@ -717,19 +697,6 @@ const PatientVisitDetailsModal = ({
                   )}
                 </motion.div>
               </AnimatePresence>
-            </div>
-
-            {/* --- Footer --- */}
-            <div className="shrink-0 p-5 bg-white dark:bg-slate-950 border-t border-slate-100 dark:border-slate-800">
-              <AsyncMotionButton
-                loading={downloading}
-                loadingText="DOWNLOADING..."
-                onClick={handleDownloadPdf}
-                icon={<FileText size={18} />}
-                className="w-full flex items-center justify-center gap-2 py-3.5 bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-200 text-white dark:text-slate-900 rounded-xl font-bold text-sm transition-all shadow-lg shadow-slate-200 dark:shadow-none"
-              >
-                Download Report PDF
-              </AsyncMotionButton>
             </div>
 
           </motion.div>

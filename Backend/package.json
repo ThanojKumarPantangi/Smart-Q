@@ -14,7 +14,6 @@
   "description": "",
   "dependencies": {
     "@socket.io/redis-adapter": "^8.3.0",
-    "@sparticuz/chromium": "^138.0.2",
     "@turf/turf": "^7.3.4",
     "@upstash/ratelimit": "^2.0.8",
     "@upstash/redis": "^1.36.2",
@@ -35,7 +34,6 @@
     "mongo-sanitize": "^1.1.0",
     "mongoose": "^9.0.1",
     "node-cron": "^4.2.1",
-    "puppeteer-core": "^24.22.3",
     "qrcode": "^1.5.4",
     "rate-limiter-flexible": "^9.1.1",
     "socket.io": "^4.8.1",

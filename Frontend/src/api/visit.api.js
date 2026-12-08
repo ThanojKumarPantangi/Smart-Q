@@ -12,12 +12,3 @@ export const getDoctorPatientVisitsApi = (patientId) => {
 export const createVisitApi = (payload) => {
   return api.post("/api/visits", payload);
 };
-
-export const downloadPrescriptionPdfApi = (visitId) => {
-  return api.get(
-    `/api/reports/visit/${visitId}/prescription-pdf`,
-    {
-      responseType: "blob",
-    }
-  );
-};
