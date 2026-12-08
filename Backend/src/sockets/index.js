@@ -1,13 +1,10 @@
 import { Server } from "socket.io";
+import { createAdapter } from "@socket.io/redis-adapter";
+import IORedis from "ioredis";
 import jwt from "jsonwebtoken";
 import cookie from "cookie";
 
 import Session from "../models/session.model.js";
-
-import {
-  addSocketToSession,
-  removeSocketFromSession,
-} from "./sessionSocketMap.js";
 
 let io;
 
@@ -22,6 +19,23 @@ export const initSocket = (server) => {
       credentials: true,
     },
   });
+
+  if (process.env.REDIS_URL) {
+    try {
+      const pubClient = new IORedis(process.env.REDIS_URL);
+      const subClient = pubClient.duplicate();
+      pubClient.on("error", (err) =>
+        console.error("Socket.IO Redis pub error:", err.message)
+      );
+      subClient.on("error", (err) =>
+        console.error("Socket.IO Redis sub error:", err.message)
+      );
+      io.adapter(createAdapter(pubClient, subClient));
+      console.log("Socket.IO Redis adapter enabled");
+    } catch (err) {
+      console.error("Failed to initialize Socket.IO Redis adapter:", err.message);
+    }
+  }
 
   /* =========================================
      SOCKET AUTH MIDDLEWARE
@@ -84,20 +98,16 @@ export const initSocket = (server) => {
       sessionId,
     } = socket.user;
 
-    addSocketToSession(
-      sessionId,
-      socket.id
-    );
-
     console.log(
       `Client connected ${socket.id} (user ${userId})`
     );
 
     /* =========================================
-       PRIVATE USER ROOM
+       PRIVATE USER & SESSION ROOMS
     ========================================= */
 
     socket.join(`user:${userId}`);
+    socket.join(`session:${sessionId}`);
 
     /* =========================================
        ADMIN MONITOR ROOM
@@ -172,11 +182,6 @@ export const initSocket = (server) => {
     socket.on("disconnect", () => {
       console.log(
         `Client disconnected ${socket.id}`
-      );
-
-      removeSocketFromSession(
-        sessionId,
-        socket.id
       );
 
       if (socket.currentDepartment) {

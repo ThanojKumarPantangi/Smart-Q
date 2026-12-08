@@ -1,13 +1,6 @@
-import { getSocketsBySession } from "./sessionSocketMap.js";
-
 export const forceLogoutSession = (io, sessionId) => {
-  const sockets = getSocketsBySession(sessionId);
-
-  for (const socketId of sockets) {
-    const socket = io.sockets.sockets.get(socketId);
-    if (socket) {
-      socket.emit("SESSION_REVOKED");
-      socket.disconnect(true);
-    }
-  }
+  if (!io || !sessionId) return;
+  const room = `session:${sessionId}`;
+  io.to(room).emit("SESSION_REVOKED");
+  io.in(room).disconnectSockets(true);
 };

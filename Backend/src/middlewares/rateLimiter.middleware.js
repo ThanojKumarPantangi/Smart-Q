@@ -1,51 +1,33 @@
-import redis from "../config/redisClient.js";
-import { Ratelimit } from "@upstash/ratelimit";
+import { RateLimiterMemory } from "rate-limiter-flexible";
 
 /* ---------- Helper ---------- */
-const createRateLimit = (
-  requests,
-  duration,
-  message,
-  type = "sliding"
-) => {
-  const limiter = new Ratelimit({
-    redis,
-
-    // lighter for polling routes
-    limiter:
-      type === "fixed"
-        ? Ratelimit.fixedWindow(requests, duration)
-        : Ratelimit.slidingWindow(requests, duration),
-
-    // disable analytics to avoid extra redis keys
-    analytics: false,
-
-    prefix: "ratelimit",
+const createRateLimit = (points, durationSeconds, message, keyPrefix) => {
+  const limiter = new RateLimiterMemory({
+    points,
+    duration: durationSeconds,
+    keyPrefix,
   });
 
   return async (req, res, next) => {
     try {
-      // normalize ip
       const ip =
         req.headers["x-forwarded-for"]?.split(",")[0]?.trim() ||
         req.ip ||
         "anonymous";
 
-      // prefer logged-in user id
-      const identifier = ip || req.user?.id;
+      const identifier = req.user?.id ? `user:${req.user.id}` : `ip:${ip}`;
 
-      const { success } = await limiter.limit(identifier);
-
-      if (!success) {
+      await limiter.consume(identifier);
+      next();
+    } catch (rej) {
+      if (rej && typeof rej.msBeforeNext === "number") {
+        res.set("Retry-After", String(Math.ceil(rej.msBeforeNext / 1000)));
         return res.status(429).json({
           message,
         });
       }
 
-      next();
-    } catch (error) {
-      console.error("Rate limit error:", error);
-
+      console.error("Rate limit error:", rej);
       // fail open
       next();
     }
@@ -55,31 +37,31 @@ const createRateLimit = (
 /* ---------- Global limiter ---------- */
 export const globalLimiter = createRateLimit(
   300,
-  "10 m",
+  10 * 60,
   "Too many requests. Please try again later.",
-  "fixed"
+  "rl:global"
 );
 
 /* ---------- Auth & OTP limiter ---------- */
 export const authLimiter = createRateLimit(
   100,
-  "10 m",
+  10 * 60,
   "Too many attempts. Please try again later.",
-  "sliding"
+  "rl:auth"
 );
 
 /* ---------- Token creation limiter ---------- */
 export const tokenLimiter = createRateLimit(
   10,
-  "15 m",
+  15 * 60,
   "Too many token requests. Please wait.",
-  "sliding"
+  "rl:token"
 );
 
 /* ---------- Polling limiter ---------- */
 export const pollingLimiter = createRateLimit(
   150,
-  "10 m",
+  10 * 60,
   "Too many verification status checks. Please login again.",
-  "fixed"
+  "rl:polling"
 );
