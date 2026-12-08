@@ -11,7 +11,14 @@ import mongoose from "mongoose";
 import { generateTokens } from "../../utils/jwt.util.js";
 import { generateRecoveryCodes } from "../../utils/recoveryCode.util.js";
 import { getCookieOptions } from "../../utils/cookie.util.js";
-import {revokeUserSessionById} from "../../services/auth/session.service.js"
+import {
+  createSession,
+  revokeAllUserSessions,
+  revokeUserSessionById,
+} from "../../services/auth/session.service.js";
+import { issueTokens } from "../../services/auth/token.service.js";
+import { getLocationFromIp } from "../../utils/geo.util.js";
+import redis from "../../config/redisClient.js";
 
 // every Time
 export const verifyMfaController = async (req, res) => {
@@ -281,7 +288,8 @@ export const recoverMfaController = async (req, res) => {
       });
     }
 
-    const user = await User.findOne({ email });
+    const normalizedEmail = email.trim().toLowerCase();
+    const user = await User.findOne({ email: normalizedEmail });
     if (!user) return res.status(400).json({ message: "Invalid request" });
 
     const security = await UserSecurity.findOne({ user: user._id });
@@ -323,29 +331,23 @@ export const recoverMfaController = async (req, res) => {
     await security.save();
 
     /* ===============================
-      INVALIDATE OLD SESSIONS
+      INVALIDATE OLD SESSIONS (DB + SOCKETS)
     =============================== */
-
-    // deactivate ALL sessions
-    await Session.updateMany(
-      { user: user._id, isActive: true },
-      { isActive: false }
-    );
-
-    // revoke all refresh tokens
-    await RefreshToken.updateMany(
-      { user: user._id, revoked: false },
-      { revoked: true }
-    );
+    await revokeAllUserSessions(user._id);
 
     /* ===============================
-       ISSUE FRESH TOKENS
+       CREATE SESSION & ISSUE FRESH TOKENS
     =============================== */
+    const ip =
+      req.headers["cf-connecting-ip"] ||
+      req.headers["x-forwarded-for"]?.split(",")[0]?.trim() ||
+      req.ip;
+    const cleanIp = ip?.startsWith("::ffff:") ? ip.replace("::ffff:", "") : ip;
+    const location = await getLocationFromIp(cleanIp, redis);
+    const deviceId = req.cookies?.deviceId || null;
 
-    const tokens = generateTokens({
-      id: user._id,
-      role: user.role,
-    });
+    const session = await createSession(user, req, cleanIp, location, deviceId);
+    const tokens = await issueTokens(user, session);
 
     res.cookie(
       "accessToken",
@@ -403,21 +405,10 @@ export const adminResetMfaController = async (req, res) => {
     }
 
     /* ===============================
-        FORCE LOGOUT (SESSION KILL)
+        FORCE LOGOUT (SESSION KILL + SOCKETS)
        invalidate ALL sessions
     =============================== */
-
-    // deactivate all sessions
-    await Session.updateMany(
-      { user: user._id, isActive: true },
-      { isActive: false }
-    );
-
-    // revoke all refresh tokens
-    await RefreshToken.updateMany(
-      { user: user._id, revoked: false },
-      { revoked: true }
-    );
+    await revokeAllUserSessions(user._id);
 
     /* ===============================
        OPTIONAL: Audit Log here

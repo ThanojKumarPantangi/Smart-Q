@@ -2,7 +2,6 @@ import Device from "../../models/auth/device.model.js";
 import redis from "../../config/redisClient.js";
 import { getLocationFromIp } from "../../utils/geo.util.js";
 import bcrypt from "bcrypt";
-import { match } from "assert";
 
 export const evaluateLoginRisk = async ({
   user,
@@ -31,7 +30,7 @@ export const evaluateLoginRisk = async ({
       deviceId,
     });
 
-    if (device) {
+    if (device && device.deviceSecretHash) {
       const isMatch = await bcrypt.compare(
         deviceSecret.trim(),
         device.deviceSecretHash

@@ -10,6 +10,7 @@ import { sendEmail } from "../../utils/sendEmail.js";
 import { getDeviceDetails  } from "../../utils/getDeviceDetails.util.js";
 import { loginVerificationTemplate } from "../../emailTemplates/loginVerificationTemplate.js";
 import { updateDeviceRecord } from "../../services/auth/deviceSecurity.service.js";
+import { setDeviceCookies } from "../../utils/setDeviceCookies.util.js";
 import { getCookieOptions } from "../../utils/cookie.util.js";
 
 const clearLoginVerificationCookies = (res) => {
@@ -452,17 +453,23 @@ export const checkLoginVerificationStatus = async (req, res) => {
         }
       }
 
+      const finalDeviceId = deviceId || crypto.randomUUID();
+      const newSecret = crypto.randomBytes(32).toString("hex");
+      const newHash = await bcrypt.hash(newSecret, 12);
+
       await updateDeviceRecord(
         user,
-        deviceId,
+        finalDeviceId,
         verification.ipAddress,
         verification.userAgent,
         existingDevice,
         sameDeviceIdRecord,
         similarDevice,
         verification.location?.country || null,
-        verification.deviceSecret
+        newHash
       );
+
+      setDeviceCookies(res, user, finalDeviceId, newSecret);
 
       security.lastLoginIp = verification.ipAddress;
       security.lastLoginCountry = verification.location?.country || null;
@@ -474,7 +481,7 @@ export const checkLoginVerificationStatus = async (req, res) => {
         req,
         verification.ipAddress,
         verification.location?.toObject?.() || {},
-        verification.deviceId
+        finalDeviceId
       );
 
       const { accessToken, refreshToken } = await issueTokens(user, session);

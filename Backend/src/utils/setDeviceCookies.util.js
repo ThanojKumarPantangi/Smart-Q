@@ -14,10 +14,12 @@ export const setDeviceCookies = (
     .digest("hex")
     .slice(0, 8);
   
+  const isProd = process.env.NODE_ENV === "production";
+
   const cookieOptions = {
     httpOnly: true,
-    secure: true,
-    sameSite: "Strict",
+    secure: isProd,
+    sameSite: isProd ? "None" : "Lax",
     maxAge: 1000 * 60 * 60 * 24 * 30,
   };
 

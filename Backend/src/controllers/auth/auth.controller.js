@@ -14,7 +14,7 @@ export const login = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    const result = await loginService(email, password, req);
+    const result = await loginService(email, password, req, res);
 
     if (result.mfaSetupRequired) {
       return res.json({

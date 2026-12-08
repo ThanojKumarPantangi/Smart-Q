@@ -238,10 +238,11 @@ export const verifyMfaService = async (tempToken, code, req, res) => {
     session
   );
 
-  const shouldAskTrustDevice =
-    !existingDevice?.isTrusted ||
-    !similarDevice?.isTrusted ||
-    false;
+  const shouldAskTrustDevice = !(
+    existingDevice?.isTrusted &&
+    existingDevice?.trustExpiresAt &&
+    existingDevice.trustExpiresAt > new Date()
+  );
 
   return {
     ...tokens,

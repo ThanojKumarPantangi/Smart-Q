@@ -1,4 +1,5 @@
 import bcrypt from "bcrypt";
+import crypto from "crypto";
 import User from "../../models/user/user.model.js";
 import UserSecurity from "../../models/auth/userSecurity.model.js";
 import Device from "../../models/auth/device.model.js";
@@ -9,12 +10,12 @@ import { createSession } from "./session.service.js";
 import { issueTokens } from "./token.service.js";
 import { createSecurityEvent, sendSecurityEmail } from "./securityAlert.service.js";
 import {updateDeviceRecord} from "./deviceSecurity.service.js"
+import { setDeviceCookies, getDeviceSecretCookieName } from "../../utils/setDeviceCookies.util.js";
 import { validatePassword } from "../../utils/password.util.js";
-import { getDeviceSecretCookieName } from "../../utils/setDeviceCookies.util.js";
 
 const BCRYPT_ROUNDS = parseInt(process.env.BCRYPT_ROUNDS || "12", 10);
 
-export const loginService = async (email, password, req) => {
+export const loginService = async (email, password, req, res) => {
   const normalizedEmail = email.trim().toLowerCase();
 
   const user = await User.findOne({ email: normalizedEmail }).select("+password");
@@ -97,24 +98,32 @@ export const loginService = async (email, password, req) => {
     return mfaResult;
   }
 
+  const newSecret = crypto.randomBytes(32).toString("hex");
+  const newHash = await bcrypt.hash(newSecret, 12);
+  const finalDeviceId = deviceId || crypto.randomUUID();
+
   await updateDeviceRecord(
     user,
-    deviceId,
+    finalDeviceId,
     cleanIp,
     userAgent,
     existingDevice,
     sameDeviceIdRecord,
     similarDevice,
     currentCountry,
-    deviceSecret
+    newHash
   );
+
+  if (res) {
+    setDeviceCookies(res, user, finalDeviceId, newSecret);
+  }
 
   security.lastLoginIp = cleanIp;
   security.lastLoginCountry = currentCountry || null;
   security.lastLoginAt = new Date();
   await security.save();
 
-  const session = await createSession(user, req, cleanIp, location, deviceId);
+  const session = await createSession(user, req, cleanIp, location, finalDeviceId);
   const tokens = await issueTokens(user, session);
 
   // Security Alert service
@@ -331,10 +340,9 @@ export const trustDeviceService = async (
     message: replacedOldest
       ? "Oldest trusted device replaced successfully"
       : "Device trusted successfully",
-    trustedCount: Math.min(
-      trustedCount + (device.isTrusted ? 0 : 1),
-      maxTrustedDevices
-    ),
+    trustedCount: replacedOldest
+      ? trustedCount
+      : Math.min(trustedCount + 1, maxTrustedDevices),
     maxTrustedDevices,
     replacedOldest,
   };
